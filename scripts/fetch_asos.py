@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "site" / ("data-sample" if os.environ.get("ASOS_MOCK") == "1" else "data")
 STATIONS_GUIDE = Path(__file__).resolve().parent / "stations_guide.json"
 DEFAULT_START = dt.date(1960, 1, 1)   # 최근 50년 + 여유. 더 길게 받으려면 --start
+DEADLINE = [float("inf")]             # --max-minutes로 정함
 CHUNK_DAYS = 730                       # 호출 1회당 약 2년 (numOfRows 한도 안)
 KST = dt.timezone(dt.timedelta(hours=9))
 
@@ -116,8 +117,8 @@ def update_station(key: str, st: dict, start_default: dt.date, end: dt.date, bud
     cur = (dt.date.fromisoformat(rec["last"]) + dt.timedelta(days=1)) if rec["last"] else start_default
     got = {}
     while cur <= end:
-        if budget[0] <= 0:
-            print("  호출 한도에 닿아 중단 (다음 실행에서 이어 받음)")
+        if budget[0] <= 0 or time.monotonic() > DEADLINE[0]:
+            print("  호출·시간 한도에 닿아 중단 (다음 실행에서 이어 받음)", flush=True)
             break
         stop = min(cur + dt.timedelta(days=CHUNK_DAYS - 1), end)
         items = call(key, st["id"], cur, stop, CHUNK_DAYS + 5)
@@ -150,6 +151,7 @@ def main():
     ap.add_argument("--stations", help="쉼표로 구분한 지점 번호 (기본: 전 지점)")
     ap.add_argument("--start", default=DEFAULT_START.isoformat())
     ap.add_argument("--max-calls", type=int, default=8000, help="이번 실행의 호출 상한")
+    ap.add_argument("--max-minutes", type=float, default=0, help="이번 실행의 시간 상한(분). 0이면 제한 없음")
     ap.add_argument("--check", action="store_true", help="서울(108) 하루치만 호출해 키를 확인")
     a = ap.parse_args()
 
@@ -171,20 +173,22 @@ def main():
     want = {int(s) for s in a.stations.split(",")} if a.stations else None
     (OUT / "stn").mkdir(parents=True, exist_ok=True)
     budget = [a.max_calls]
+    if a.max_minutes > 0:
+        DEADLINE[0] = time.monotonic() + a.max_minutes * 60
     summary = []
     for st in guide:
         if want and st["id"] not in want:
             continue
         try:
             rec = update_station(key, st, dt.date.fromisoformat(a.start), end, budget)
-            print(f"{st['id']:>3} {st['name']}: {rec['first']} ~ {rec['last']}")
+            print(f"{st['id']:>3} {st['name']}: {rec['first']} ~ {rec['last']}", flush=True)
         except ApiError as e:
             print(f"{st['id']:>3} {st['name']}: 실패 – {e}")
             if str(e).startswith(("22", "30", "31", "20")):
                 break  # 키·한도 문제는 다른 지점도 같으므로 중단
             rec = None
         summary.append({**st, "first": rec and rec["first"], "last": rec and rec["last"]})
-        if budget[0] <= 0:
+        if budget[0] <= 0 or time.monotonic() > DEADLINE[0]:
             break
 
     # 지점 목록: 이번에 못 받은 지점은 기존 파일 정보로 채운다

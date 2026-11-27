@@ -240,7 +240,8 @@ function calc(){
   const span=(i1-i0+1)/365.25;
   const w=$('#warn');const short=sT<t0;
   w.hidden=!(short||miss>0);
-  w.textContent=(short?`이 지점의 관측은 ${r.first}부터라 조회 기간이 약 ${span.toFixed(1)}년입니다. ${yrs}년에 못 미치므로 관측 기간이 긴 주변 지점과 비교해 주세요. `:'')+(miss?`조회 기간에 응답이 없는 날(결측)이 ${miss}일 있습니다.`:'');
+  const eff=(i1-i0+1-miss)/365.25;
+  w.textContent=(short?`이 지점의 관측은 ${r.first}부터라 조회 기간이 약 ${span.toFixed(1)}년입니다. ${yrs}년에 못 미치므로 관측 기간이 긴 주변 지점과 비교해 주세요. `:'')+(miss?`조회 기간에 응답이 없는 날(결측)이 ${miss.toLocaleString()}일 있어, 실제 자료가 있는 기간은 약 ${eff.toFixed(1)}년입니다.${eff<yrs*0.9?' 관측이 중단됐던 지점일 수 있으니 주변 지점과 비교해 주세요.':''}`:'');
   if(imax<0)return;
   const date=i=>iso(t0+i*DAY);
   const ante=k=>{let s=0,m=0;for(let i=imax-k;i<imax;i++){if(i<0||rn[i]==null)m++;else s+=rn[i]}return{s,m}};

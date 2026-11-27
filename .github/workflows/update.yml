@@ -36,7 +36,7 @@ jobs:
       - name: 일강수량 받기 (새로 생긴 날짜만)
         env:
           ASOS_SERVICE_KEY: ${{ secrets.ASOS_SERVICE_KEY }}
-        run: python3 scripts/fetch_asos.py --max-calls 8000
+        run: python3 -u scripts/fetch_asos.py --max-calls 8000 --max-minutes 200   # 시간 초과로 전부 잃지 않도록 200분에서 끊고 저장, 다음 실행에서 이어 받음
 
       - name: 받은 자료 저장
         run: |
@@ -44,7 +44,7 @@ jobs:
           git config user.email "rain-bot@users.noreply.github.com"
           git add site/data
           git diff --cached --quiet || git commit -m "강우자료 갱신 $(date -u +%F)"
-          git push
+          git pull --rebase origin main && git push
 
       - name: 사이트 묶기
         run: |
