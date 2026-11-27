@@ -265,6 +265,9 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
       <div class="scroll"><table id="tr"></table></div>
       <ul class="note" id="refnote"></ul>
     </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-top:16px"><h2 style="margin:0;font-size:17px">관측 최대와 빈도별 확률강우량</h2><button class="btn" id="cprob" type="button">비교 그래프 복사</button></div>
+    <p class="cap">파란 선은 이 관측소의 재현기간별 24시간 확률강우량, 주황 점선은 적용한 관측 최대 일강수량입니다. 두 선이 만나는 재현기간이 "관측 최대가 대략 몇 년에 한 번 오는 비인지"를 뜻합니다.</p>
+    <div class="fig sm" id="f3"></div>
   </section>
 
   <section class="sec">
@@ -461,6 +464,31 @@ function draw2(){
 }
 
 const esc2=x=>String(x);
+/* 관측값이 확률강우량 곡선의 어느 재현기간에 해당하는지(재현기간 로그 선형 보간) */
+function retOf(v,P,ts){const q=ts.map(t=>[t,P[t][0]]);if(v<q[0][1])return{lt:q[0][0]};if(v>q[q.length-1][1])return{gt:q[q.length-1][0]};
+  for(let i=0;i<q.length-1;i++){const [t0,a]=q[i],[t1,b]=q[i+1];if(v>=a&&v<=b){const f=b>a?(v-a)/(b-a):0;return{T:Math.exp(Math.log(t0)+f*(Math.log(t1)-Math.log(t0)))}}}return{}}
+const retTxt=r=>r.T!=null?`약 ${r.T<10?r.T.toFixed(1):Math.round(r.T)}년 빈도`:r.lt?`${r.lt}년 빈도 미만`:r.gt?`${r.gt}년 빈도 초과`:'–';
+function probCtx(){const R=st.ref;if(!R||!st.res)return null;const cur=R.stations.find(x=>x.code===st.refPick);if(!cur)return null;const P=R.prob[String(cur.code)];
+  const ts=Object.keys(P).map(Number).filter(t=>P[t]&&P[t][0]!=null).sort((a,b)=>a-b);if(ts.length<2)return null;return{cur,P,ts,ret:retOf(st.res.vmax,P,ts)}}
+function draw3(){const box=$('#f3');if(!box)return;const c=probCtx();if(!c){box.innerHTML='';return}const Wd=box.clientWidth,H=box.clientHeight||260;if(!Wd)return;
+  const {P,ts,ret,cur}=c,v=st.res.vmax,L=48,R=Wd<520?16:24,T=26,B=40;
+  const lx=Math.log(ts[0]),hx=Math.log(ts[ts.length-1]),X=t=>L+(Wd-L-R)*(Math.log(t)-lx)/(hx-lx);
+  const mx=niceMax(Math.max(v,P[ts[ts.length-1]][0])),Y=w=>T+(H-T-B)*(1-w/mx);
+  let s=`<svg viewBox="0 0 ${Wd} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="재현기간별 확률강우량과 관측 최대 일강수량 비교">`;
+  s+=ticks(mx).map(t=>`<line x1="${L}" x2="${Wd-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(t)+4}" text-anchor="end">${t}</text>`).join('');
+  s+=`<text x="${L}" y="14">mm</text><line x1="${L}" x2="${Wd-R}" y1="${H-B}" y2="${H-B}" stroke="var(--axis)"/>`;
+  const lab=Wd<520?[2,5,10,30,50,100,500]:ts;lab.filter(t=>ts.includes(t)).forEach(t=>{s+=`<text x="${X(t)}" y="${H-B+16}" text-anchor="middle"${t===50?' style="fill:var(--ink);font-weight:600"':''}>${t}</text>`});
+  s+=`<text x="${(L+Wd-R)/2}" y="${H-4}" text-anchor="middle">재현기간 (년, 로그 눈금)</text>`;
+  s+=`<polyline fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-linejoin="round" points="${ts.map(t=>X(t)+','+Y(P[t][0])).join(' ')}"/>`;
+  ts.forEach(t=>{s+=`<circle cx="${X(t)}" cy="${Y(P[t][0])}" r="${t===50?5:3}" fill="var(--s1)" stroke="#fff" stroke-width="1.5"/>`});
+  const p50=P[50]&&P[50][0];if(p50)s+=`<text x="${X(50)-8}" y="${Y(p50)-10}" text-anchor="end" style="fill:var(--ink)" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">50년 빈도 ${p50.toFixed(1)} mm</text>`;
+  s+=`<line x1="${L}" x2="${Wd-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--s2)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  s+=`<text x="${L+6}" y="${Y(v)-7}" style="fill:var(--ink)" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">관측 최대 ${f1(v)} mm (${st.res.date(st.res.imax)})</text>`;
+  if(ret.T!=null){const x=X(ret.T);s+=`<line x1="${x}" x2="${x}" y1="${Y(v)}" y2="${H-B}" stroke="var(--s2)" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${x}" cy="${Y(v)}" r="5.5" fill="var(--s2)" stroke="#fff" stroke-width="2"/><text x="${x+8}" y="${Y(v)+18}" style="fill:var(--s2);font-weight:700" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${retTxt(ret)}</text>`}
+  s+='</svg>';box.innerHTML=s}
+function probTitle(){const c=probCtx();return `${st.res.r.id} ${st.res.r.name} · 관측 최대 일강수량과 ${c?c.cur.name:''} 24시간 확률강우량 비교`}
+function probCap(){const c=probCtx();if(!c)return '';const {r,vmax,date,imax}=st.res,p50=c.P[50]&&c.P[50][0];
+  return `관측 최대 일강수량 ${f1(vmax)} mm(${date(imax)}, 기상청 ASOS ${r.id} ${r.name})는 ${c.cur.name}의 24시간 확률강우량 곡선에서 ${retTxt(c.ret)}에 해당${p50?`(50년 빈도 ${p50.toFixed(1)} mm의 ${(vmax/p50*100).toFixed(0)}%)`:''}. 관측값은 0~24시 합계라 임의 24시간 최대값인 확률강우량보다 작게 나오는 경향이 있음. 확률강우량: 환경부 한강홍수통제소 WAMIS 지역빈도해석(약 2017년까지 자료).`}
 function refRender(){
   const R=st.ref;if(!R||!st.res)return;
   const {r,vmax,date,imax}=st.res;
@@ -469,18 +497,18 @@ function refRender(){
   if(!auto&&st.meta.synthetic){auto=R.stations.find(x=>x.asos===108);why='가상 지점이라 예시로 서울(108) 값을 보여 줍니다.'}
   if(st.refFor!==r.id){st.refFor=r.id;st.refPick=auto?auto.code:null}
   const cur=R.stations.find(x=>x.code===st.refPick);
-  if(!cur){$('#refst').value='';$('#refcap').textContent=`ASOS ${r.id} ${r.name}과 같은 관측소가 WAMIS 615곳에 없습니다. 가까운 관측소를 직접 골라 주세요.`;$('#tr').innerHTML='';$('#refnote').innerHTML='';return}
+  if(!cur){$('#refst').value='';$('#refcap').textContent=`ASOS ${r.id} ${r.name}과 같은 관측소가 WAMIS 615곳에 없습니다. 가까운 관측소를 직접 골라 주세요.`;$('#tr').innerHTML='';$('#refnote').innerHTML='';draw3();return}
   $('#refst').value=String(cur.code);
   $('#refcap').textContent=(st.refPick===(auto&&auto.code)?why+' ':'직접 고른 관측소입니다. ')+`관측 ${cur.years||'?'}년(~2017), 위도 ${cur.lat}, 경도 ${cur.lon}.`;
   const P=R.prob[String(cur.code)],D=R.durations_hr,show=[10,20,30,50,100,200].filter(t=>P[t]);
   $('#tr').innerHTML=`<tr><th>재현기간</th>${D.map(d=>`<th>${d}시간(mm)</th>`).join('')}</tr>`+show.map(t=>`<tr class="${t===50?'on':''}"><td>${t}년</td>${P[t].map(v=>`<td>${v.toFixed(1)}</td>`).join('')}</tr>`).join('');
   const p50=P[50]&&P[50][0];
   $('#refnote').innerHTML=[
-    p50?`${r.id} ${r.name}의 관측 최대 일강수량 ${f1(vmax)} mm(${date(imax)})는 ${esc2(cur.name)} 의 50년 빈도 24시간 확률강우량 ${p50.toFixed(1)} mm의 ${(vmax/p50*100).toFixed(0)}%입니다.`:'',
+    (()=>{const c=probCtx();return c?`${r.id} ${r.name}의 관측 최대 일강수량 ${f1(vmax)} mm(${date(imax)})는 ${esc2(cur.name)}의 24시간 확률강우량으로 보면 ${retTxt(c.ret)}에 해당합니다.`+(p50?` 50년 빈도(${p50.toFixed(1)} mm)와 비교하면 그 ${(vmax/p50*100).toFixed(0)}% 크기입니다.`:''):''})(),
     '관측값은 하루(0~24시) 합계이고, 확률강우량은 임의 24시간 최대값입니다. 같은 비가 와도 일 합계가 더 작게 나오므로 둘을 같은 값으로 비교하면 안 됩니다.',
     '도로설계요령(2020) 7.6.1 (4)항은 관측 최대 방식을 쓰고, 빈도에 따른 강우조건 변화의 영향은 크지 않다고 봅니다. 이 표는 크기를 가늠하는 참고용입니다.',
     `출처: ${R.source}`].filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('');
-  basis();
+  basis();draw3();
 }
 function caption(){const {r,imax,vmax,date,span,i0,i1}=st.res;
   return `자료: 기상청 지상(종관, ASOS) 일자료, 공공데이터포털(공공누리 제1유형). 지점 ${r.id} ${r.name}, 조회 기간 ${date(i0)}~${date(i1)}(약 ${Math.round(span)}년). 과거 관측 최대 일강수량 ${f1(vmax)} mm(${date(imax)})를 30일 창의 Day ${st.pos}에 배치. 단위 ${U().t} · ${U().r}.`+(st.meta.synthetic?' [가상 자료]':'')}
@@ -523,7 +551,8 @@ function basisParas(){if(!st.res)return[];const {r,imax,vmax,date,W,span,i0,i1}=
   const ex=u.r==='mm/day'?'':` (1 mm/day = ${fv(u.rk,u)} ${u.r})`;
   out.push(`해석 프로그램에는 단면 모델의 길이 단위에 맞춰 일강수량을 ${u.r}${ex}로 환산하고, 각 날의 끝 시각(${u.t}) 대 강우강도의 함수로 입력하였다.`+(c!=null?` 비탈면 경사(θ = ${th}°)를 고려하여 수평면 기준 강우강도에 cosθ(= ${c.toFixed(3)})를 곱한 값을 비탈면 면유량으로 적용하였으며, 침투율 함수에는 경사 보정을 중복 적용하지 않았다.`:''));
   const R=st.ref,cur=R&&R.stations.find(x=>x.code===st.refPick),P=cur&&R.prob[String(cur.code)],p50=P&&P[50]&&P[50][0];
-  if(p50)out.push(`참고로 ${cur.name} 관측소의 50년 빈도 24시간 확률강우량(WAMIS, 지역빈도해석)은 ${p50.toFixed(1)} mm로, 적용한 관측 최대 일강수량은 그 ${(vmax/p50*100).toFixed(0)}% 수준이다. 관측 일강수량은 0~24시 합계이고 확률강우량은 임의 24시간 최대값이므로 관측값이 다소 작게 나타날 수 있다. 같은 항에서 빈도에 따른 강우조건의 변화가 사면 안정에 미치는 영향은 크지 않은 편으로 보고 있어, 관측 최대값을 적용하였다.`);
+  const rt=cur&&P?retOf(vmax,P,Object.keys(P).map(Number).filter(t=>P[t]&&P[t][0]!=null).sort((a,b)=>a-b)):null;
+  if(p50)out.push(`참고로 적용한 관측 최대 일강수량 ${mm(vmax)}는 ${cur.name} 관측소의 24시간 확률강우량(WAMIS, 지역빈도해석) 기준 ${retTxt(rt)}에 해당하며, 50년 빈도 확률강우량 ${p50.toFixed(1)} mm의 ${(vmax/p50*100).toFixed(0)}% 크기이다. 관측 일강수량은 0~24시 합계이고 확률강우량은 임의 24시간 최대값이므로 관측값이 다소 작게 나타날 수 있다. 같은 항에서 빈도에 따른 강우조건의 변화가 사면 안정에 미치는 영향은 크지 않은 편으로 보고 있어, 관측 최대값을 적용하였다.`);
   if(syn)out.push('[가상 자료로 만든 예시 문구입니다.]');
   return out}
 function basis(){const el=$('#basis');if(!el||!st.res)return;el.innerHTML=basisParas().map(x=>`<p>${esc(x)}</p>`).join('');
@@ -548,6 +577,9 @@ $('#ctab').onclick=async()=>{const rows=tableRows();const tsv=rows.map(r=>r.join
 $('#ccmp').onclick=async()=>{const b=()=>pngBlob('#f2',cmpTitle(),cmpCaption());try{if(!(window.ClipboardItem&&navigator.clipboard.write))throw 0;
     await navigator.clipboard.write([new ClipboardItem({'image/png':b()})]);flash('비교 그래프를 복사했습니다.')}
   catch(e){b().then(x=>save(`rain_${st.res.r.id}_compare.png`,x))}};
+$('#cprob').onclick=async()=>{const b=()=>pngBlob('#f3',probTitle(),probCap(),null);try{if(!(window.ClipboardItem&&navigator.clipboard.write))throw 0;
+    await navigator.clipboard.write([new ClipboardItem({'image/png':b()})]);flash('확률강우량 비교 그래프를 복사했습니다.')}
+  catch(e){b().then(x=>save(`rain_${st.res.r.id}_prob.png`,x))}};
 $('#cimg').onclick=async()=>{try{if(!(window.ClipboardItem&&navigator.clipboard.write))throw 0;
     await navigator.clipboard.write([new ClipboardItem({'image/png':pngBlob()})]);flash('그래프 이미지를 복사했습니다. 보고서나 메신저에 붙여 넣으세요.')}
   catch(e){flash('이 브라우저에서는 이미지 복사가 막혀 있어 PNG를 내려받습니다.');$('#dpng').click()}};
@@ -570,7 +602,7 @@ const GT=()=>$('#gtype').value,XD=()=>$('#xax').value==='date';
 $('#pos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pos=+b.dataset.p;
   document.querySelectorAll('#pos button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('#rain').innerHTML=[150,180,210,240,270,300,330].map(x=>{const y=210-(x-120)*140/240-8;return `<path d="M${x},50 V${y}" stroke="var(--s1)" stroke-width="2"/><path d="M${x-4},${y-7} L${x},${y} L${x+4},${y-7}" fill="none" stroke="var(--s1)" stroke-width="2"/>`}).join('');
-const ro=new ResizeObserver(()=>{if(st.res){draw1();draw2()}});ro.observe($('#f1'));ro.observe($('#f2'));
+const ro=new ResizeObserver(()=>{if(st.res){draw1();draw2();draw3()}});ro.observe($('#f1'));ro.observe($('#f2'));ro.observe($('#f3'));
 // ---- 지도 ----
 const KM=(a,b,c,d)=>{const p=Math.PI/180,dl=(c-a)*p,dn=(d-b)*p,h=Math.sin(dl/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 function loadLeaflet(){return new Promise((res,rej)=>{if(window.L)return res();const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('지도 라이브러리를 불러오지 못했습니다'));document.head.append(sc)})}
