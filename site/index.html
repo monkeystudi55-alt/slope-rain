@@ -64,6 +64,10 @@ tr.on td{font-weight:700}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:16px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .actions .grp{display:flex;flex-wrap:wrap;gap:8px}
 .basis p{margin:0 0 10px;line-height:1.75;color:var(--ink);font-size:15.5px;text-indent:.6em}
+.repx{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;display:grid;gap:10px}
+.repx .chk{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--ink)}
+.repx .chk label{display:flex;gap:6px;align-items:center}
+.repx .btn{justify-self:start}
 .basis{background:var(--panel,#f5f6f8);border-radius:10px;padding:14px 16px;margin-top:10px}
 .actions .opts{display:flex;flex-wrap:wrap;gap:8px 14px;margin-left:auto}
 .actions .opts label{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:center}
@@ -220,6 +224,15 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
     <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><h2 style="margin:0">보고서 근거 문구</h2><button class="btn pri" id="cbasis" type="button">근거 문구 복사</button></div>
     <p class="cap">지금 고른 관측소·배치·단위·경사각으로 만든 보고서 본문 초안입니다. 위에서 값을 바꾸면 문구도 같이 바뀝니다. 기준 문장은 도로설계요령 해당 항을 옮긴 것이고, 배치 이유 문장은 기준 조문이 아닌 공학적 설명 예시이므로 과업 조건에 맞게 고쳐 쓰세요.</p>
     <div class="basis" id="basis"></div>
+    <div class="repx">
+      <div><b>보고서 내보내기 (Word)</b><span class="cap" style="display:block">관측소 선정, 적용 강우 근거 문구, 그림, 입력값 표, 출처를 한 파일로 만듭니다. 그림은 지금 화면에서 고른 배치·그래프 모양·가로축·단위 그대로 들어갑니다. 서식은 회사 양식에 붙여 넣기 쉽게 단순하게 했습니다.</span></div>
+      <div class="chk">
+        <label><input type="checkbox" id="rx_cmp" checked> 세 배치 누적 비교 그래프</label>
+        <label><input type="checkbox" id="rx_prob" checked> 확률강우량 비교 (관측 최대 몇 년 빈도)</label>
+        <label><input type="checkbox" id="rx_kds"> 대안 조건: 확률강우 (KDS)</label>
+      </div>
+      <button class="btn pri" id="rxgo" type="button">Word 파일 만들기</button>
+    </div>
     <details class="cap"><summary>그림·표 제목 예</summary><ul class="note" id="figcap"></ul></details>
   </section>
 
@@ -616,10 +629,10 @@ function svgText(sel,title,cap,extra){const svg=$(sel+' svg').cloneNode(true);co
   let inner=svg.innerHTML.replace(/&nbsp;/g,'&#160;').replace(/var\(--([a-z0-9]+)\)/g,(m,k)=>cs.getPropertyValue('--'+k).trim()||'#888');
   const W=+svg.getAttribute('viewBox').split(' ')[2];let H=+svg.getAttribute('viewBox').split(' ')[3];
   if(extra){const ex=extra(W);inner+=`<g transform="translate(0,${H+10})">${ex.inner.replace(/var\(--([a-z0-9]+)\)/g,(m,k)=>cs.getPropertyValue('--'+k).trim()||'#888')}</g>`;H+=10+ex.H}
-  const per=Math.max(30,Math.floor((W-16)/10.5)),lines=[];let rest=cap;while(rest.length){let k=Math.min(per,rest.length);if(k<rest.length){const sp=rest.lastIndexOf(' ',k);if(sp>per*.6)k=sp}lines.push(rest.slice(0,k).trim());rest=rest.slice(k)}
-  const TOP=34,BOT=14+lines.length*17,TH=TOP+H+BOT;
+  const per=Math.max(30,Math.floor((W-16)/10.5)),lines=[];let rest=cap||'';while(rest.length){let k=Math.min(per,rest.length);if(k<rest.length){const sp=rest.lastIndexOf(' ',k);if(sp>per*.6)k=sp}lines.push(rest.slice(0,k).trim());rest=rest.slice(k)}
+  const TOP=title==null?6:34,BOT=lines.length?14+lines.length*17:6,TH=TOP+H+BOT;
   const t=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${TH}" width="${W}" height="${TH}"><style>text{font-family:'Noto Sans KR',sans-serif;font-size:13px;fill:#424b5a}</style><rect width="${W}" height="${TH}" fill="#fff"/>`+
-    `<text x="8" y="22" style="font-size:15px;font-weight:700;fill:#111827">${esc(title)}</text><g transform="translate(0,${TOP})">${inner}</g>`+
+    (title==null?'':`<text x="8" y="22" style="font-size:15px;font-weight:700;fill:#111827">${esc(title)}</text>`)+`<g transform="translate(0,${TOP})">${inner}</g>`+
     lines.map((l,k)=>`<text x="8" y="${TOP+H+18+k*17}" style="font-size:12px;fill:#424b5a">${esc(l)}</text>`).join('')+`</svg>`;
   return {t,W,H:TH}}
 function cumPanel(W){const dd=XD(),H=dd?276:230,u=U(),lu=u.r.split('/')[0],k=u.r==='mm/day'?1:u.r==='m/day'?1/1000:u.r==='m/hr'?1/1000:1/1000;
@@ -762,6 +775,71 @@ $('#mapbtn').onclick=openMap;$('#mapclose').onclick=()=>{$('#mapsec').hidden=tru
 $('#xygo').onclick=()=>{const v=$('#xy').value.split(/[ ,]+/).map(Number).filter(x=>!isNaN(x));if(v.length<2){$('#nearcap').textContent='위도, 경도를 쉼표로 넣어 주세요.';return}let [a,b]=v;if(a>b)[a,b]=[b,a];if(a<32||a>39.5||b<124||b>132){$('#nearcap').textContent='국내 범위의 좌표가 아닙니다.';return}setTarget(a,b)};
 $('#xy').addEventListener('keydown',e=>{if(e.key==='Enter')$('#xygo').click()});
 $('#cphrase').onclick=async()=>{try{await navigator.clipboard.writeText(MAP.phrase);$('#nearcap').textContent='보고서 문구를 복사했습니다.'}catch(e){}};
+/* ---- 보고서 내보내기: 브라우저에서 docx를 직접 만든다(무압축 zip) ---- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
+function zipStore(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){const name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=CRC(data);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+    parts.push(new Uint8Array(h.buffer),name,data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),name);off+=30+name.length+data.length}
+  const csz=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csz,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+const X=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RPR=(o={})=>`<w:rPr><w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="맑은 고딕" w:cs="Malgun Gothic"/>${o.b?'<w:b/>':''}${o.color?`<w:color w:val="${o.color}"/>`:''}<w:sz w:val="${o.sz||21}"/><w:szCs w:val="${o.sz||21}"/></w:rPr>`;
+const WP=(t,o={})=>`<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}<w:spacing w:before="${o.before||0}" w:after="${o.after??120}" w:line="${o.line||320}" w:lineRule="auto"/>${o.ind?'<w:ind w:firstLine="200"/>':''}<w:jc w:val="${o.jc||'both'}"/></w:pPr><w:r>${RPR(o)}<w:t xml:space="preserve">${X(t)}</w:t></w:r></w:p>`;
+const WH=(t,lv)=>WP(t,{b:1,sz:lv===1?28:23,before:lv===1?120:200,after:100,keep:1,jc:'left'});
+const WCAP=t=>WP(t,{b:1,sz:19,jc:'center',before:40,after:160});
+const WCAPT=t=>WP(t,{b:1,sz:19,jc:'center',before:120,after:60,keep:1});
+function WTBL(head,rows,ws,hl){const bd='<w:top w:val="single" w:sz="4" w:color="9AA1AD"/><w:left w:val="single" w:sz="4" w:color="9AA1AD"/><w:bottom w:val="single" w:sz="4" w:color="9AA1AD"/><w:right w:val="single" w:sz="4" w:color="9AA1AD"/><w:insideH w:val="single" w:sz="4" w:color="9AA1AD"/><w:insideV w:val="single" w:sz="4" w:color="9AA1AD"/>';
+  const cell=(v,w,fill,b)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`:''}<w:vAlign w:val="center"/></w:tcPr>${WP(v,{sz:18,b,jc:'center',after:0,line:260})}</w:tc>`;
+  return `<w:tbl><w:tblPr><w:tblW w:w="${ws.reduce((a,b)=>a+b,0)}" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`+
+    `<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>${head.map((h,i)=>cell(h,ws[i],'EEF1F5',1)).join('')}</w:tr>`+rows.map((r,k)=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((v,i)=>cell(v,ws[i],hl&&hl(k)?'FFF1E8':'',0)).join('')}</w:tr>`).join('')+`</w:tbl>`+WP('',{after:80})}
+function WIMG(rid,id,W,H,cm){const cx=Math.round(cm*360000),cy=Math.round(cx*H/W);
+  return `<w:p><w:pPr><w:keepNext/><w:spacing w:before="120" w:after="0"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="그림 ${id}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="image${id}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`}
+function pngPlain(sel,extra){return new Promise((res,rej)=>{const svg=$(sel+' svg');if(!svg)return res(null);const {t,W,H}=svgText(sel,null,'',extra);const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.scale(2,2);g.drawImage(img,0,0);
+  c.toBlob(async b=>{if(!b)return rej(new Error('png'));res({data:new Uint8Array(await b.arrayBuffer()),W,H})},'image/png')};img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t)})}
+async function buildReport(){const {r,W,imax,vmax,date}=st.res,p=st.pos,cw=W[p],u=U(),c=st.cos,th=parseFloat($('#th').value),imgs=[];let body='',fig=0,tab=0;
+  const addImg=async(sel,extra,cm,capt)=>{const im=await pngPlain(sel,extra);if(!im)return;imgs.push(im);const n=imgs.length;body+=WIMG('rIdImg'+n,n,im.W,im.H,cm)+WCAP(`그림 ${++fig}. ${capt}`)};
+  const paras=basisParas(),isStn=x=>x.startsWith('설계 대상지'),isRef=x=>x.startsWith('참고로 적용한'),isSyn=x=>x.startsWith('[가상');
+  body+=WH('○.○ 깎기부 침투해석 적용 강우강도',1);
+  body+=WH('○.○.1 강우 관측소 선정',2);
+  const sp=paras.find(isStn);body+=WP(sp||`침투해석 강우조건에는 기상청 종관기상관측(ASOS) ${r.name} 관측소(지점번호 ${r.id})의 일강수량 자료를 적용하였다.`,{ind:1});
+  if(MAP.near&&MAP.near[0]&&MAP.near[0].s.id===r.id){body+=WCAPT(`표 ${++tab}. 대상지 인근 기상청 관측소`);body+=WTBL(['순위','지점번호','관측소','거리 (km)','해발 (m)','관측 시작','실제 자료 (년)'],MAP.near.map((x,i)=>[i+1,x.s.id,x.s.name,x.d.toFixed(1),x.s.alt,x.s.first?x.s.first.slice(0,4):'-',Math.floor(x.s.yrs)]),[800,1100,1300,1200,1200,1300,1500],k=>k===0)}
+  body+=WH('○.○.2 적용 강우',2);
+  paras.filter(x=>!isStn(x)&&!isRef(x)&&!isSyn(x)&&!x.startsWith('해석 프로그램에는')).forEach(x=>body+=WP(x,{ind:1}));
+  body+=WCAPT(`표 ${++tab}. 최대일 위치별 30일 강우량 (${r.name}, 단위 mm)`);
+  body+=WTBL(['배치','30일 기간','최대일 전','최대일','최대일 후','30일 합계'],POS.map(q=>[`Day ${q}${q===p?' (적용)':''}`,`${W[q].d[0].date} ~ ${W[q].d[29].date}`,f1(W[q].bef),f1(vmax),f1(W[q].aft),f1(W[q].tot)]),[1500,2700,1300,1100,1300,1400],k=>POS[k]===p);
+  const gt={bar:'일강수량 막대',line:'일강수량 꺾은선',both:'일강수량 막대와 누적 강우'}[GT()];
+  await addImg('#f1',extra1(),15,`침투해석 적용 강우 (${r.name} ${r.id}, 최대일 Day ${p}, ${gt}${GT()==='both'?'':', 아래 누적 강우'}, ${u.r})`);
+  if($('#rx_cmp').checked)await addImg('#f2',null,15,`최대일 위치별 30일 누적 강우 비교 (${r.name} ${r.id}, mm, 점은 최대일)`);
+  body+=WH('○.○.3 해석 입력값',2);
+  const ip=paras.find(x=>x.startsWith('해석 프로그램에는'));if(ip)body+=WP(ip,{ind:1});
+  const rows=series(),half=Math.ceil(rows.length/2),f4=v=>v===0?'0':u.r==='m/s'?v.toExponential(3):String(Number(v.toPrecision(4))),q=x=>x.v==null?'-':f4(x.v*u.rk),qc=x=>x.v==null||c==null?'-':f4(x.v*u.rk*c);
+  const one=x=>x?[x.j,x.date,q(x)].concat(c!=null?[qc(x)]:[]):['','',''].concat(c!=null?['']:[]);
+  const hd=['Day','날짜',u.r].concat(c!=null?['×cosθ']:[]),ws=c!=null?[650,1350,1200,1200]:[750,1600,1500];
+  body+=WCAPT(`표 ${++tab}. 침투해석 강우강도 입력값 (시간 ${u.t}, 강우강도 ${u.r}${c!=null?`, θ = ${th}°`:''})`);
+  body+=WTBL(hd.concat(hd),Array.from({length:half},(_,k)=>one(rows[k]).concat(one(rows[k+half]))),ws.concat(ws),k=>rows[k]&&rows[k].i===imax||rows[k+half]&&rows[k+half].i===imax);
+  body+=WP(`주: 시간은 각 날의 끝 시각(Day 1 = 1 ${u.t==='day'?'day':u.t==='hr'?'= 24 hr':'= 86400 s'})이며, 강우강도는 수평면 기준 일강수량을 ${u.r}로 환산한 값이다.${c!=null?' ×cosθ는 비탈면 경사를 고려한 면유량이다.':''}`,{sz:18,color:'424B5A',after:160});
+  let sec=4;const rf=paras.find(isRef);
+  if($('#rx_prob').checked&&rf){body+=WH(`○.○.${sec++} 확률강우량과 비교 (참고)`,2);body+=WP(rf,{ind:1});const cc=probCtx();await addImg('#f3',null,15,`관측 최대 일강수량과 재현기간별 24시간 확률강우량 비교 (${cc?cc.cur.name:''}, WAMIS 지역빈도해석)`)}
+  const k=kSeries();if($('#rx_kds').checked&&k){body+=WH(`○.○.${sec++} 대안 조건: 확률강우 (KDS 11 70 05)`,2);const cs=isNaN(th)?null:Math.cos(th*Math.PI/180);kBasis(k,u,cs,th).filter(x=>!isSyn(x)).forEach(x=>body+=WP(x,{ind:1}));await addImg('#f6',null,14,`확률강우 조건 (${k.c.cur.name}, ${k.T}년 빈도 ${k.D}시간 ${k.P.toFixed(1)} mm, ${u.r})`)}
+  body+=WH('자료 출처',2);
+  const src=['한국도로공사, 「도로설계요령」(2020) 제2권 토공 및 배수, 5편 토공, 7.6.1 안전율 (4)항, 158쪽.',`기상청, 지상(종관, ASOS) 일자료 조회서비스, 공공데이터포털(공공누리 제1유형). ${r.name}(${r.id}), ${date(st.res.i0)}~${date(st.res.i1)}.`];
+  if(sp)src.push('기상청 기상자료개방포털, 지점정보(관측소 위경도·해발고도).');
+  if(($('#rx_prob').checked&&rf)||($('#rx_kds').checked&&k))src.push('환경부 한강홍수통제소, 국가수자원관리종합정보시스템(WAMIS), 확률강우량(지역빈도해석).');
+  if($('#rx_kds').checked&&k)src.push('국토교통부, KDS 11 70 05 쌓기·깎기, 표 4.3-3. KDS 11 70 25 비탈면 배수시설(2025), 1.6.1.');
+  src.forEach(x=>body+=WP('· '+x,{sz:18,after:40,jc:'left'}));
+  if(st.meta.synthetic)body+=WP('[가상 자료로 만든 예시입니다. 실제 관측값이 아닙니다.]',{sz:18,color:'B45309'});
+  body+=WP(`비탈면 침투해석 강우자료 웹앱에서 ${iso(Date.now())}에 만든 초안입니다. 번호(○.○)와 문구는 과업에 맞게 고쳐 쓰세요.`,{sz:16,color:'9AA1AD',jc:'left'});
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const files=[{name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+    {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name:'word/_rels/document.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+imgs.map((m,i)=>`<Relationship Id="rIdImg${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${i+1}.png"/>`).join('')+'</Relationships>'},
+    {name:'word/document.xml',data:doc},...imgs.map((m,i)=>({name:`word/media/image${i+1}.png`,data:m.data}))];
+  return zipStore(files)}
+$('#rxgo').onclick=async()=>{const b=$('#rxgo');b.disabled=true;const t=b.textContent;b.textContent='만드는 중…';
+  try{const blob=await buildReport();save(`rain_report_${st.res.r.id}_Day${st.pos}.docx`,blob);gc('report-export','보고서 내보내기',true)}catch(e){flash('보고서를 만들지 못했습니다: '+e.message)}finally{b.disabled=false;b.textContent=t}};
 boot().catch(e=>{$('#warn').hidden=false;$('#warn').textContent='불러오기 오류: '+e.message});
 }
 </script>
