@@ -399,7 +399,7 @@ function conv(){
   st.rows=rows;st.cos=c;basis();
 }
 
-function niceMax(v){if(v<=0)return 10;const e=10**Math.floor(Math.log10(v)),m=v/e;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*e}
+function niceMax(v){if(v<=0)return 10;const e=10**Math.floor(Math.log10(v)),m=v/e;return ([1,2,2.5,4,5,6,8,10].find(k=>m<=k*1.0001))*e}
 function ticks(mx){return [0,.25,.5,.75,1].map(k=>k*mx)}
 
 /* x축 눈금: Day 번호 또는 날짜(YYYY-MM-DD, 45° 기울임). 최대일은 항상 표시 */
@@ -428,8 +428,8 @@ function draw1(){
     s+=`<path d="${d}" fill="none" stroke="var(--s1)" stroke-width="2.2" stroke-linejoin="round" pointer-events="none"/>`;
     rows.forEach((x,k)=>{if(x.v==null)return;const isMax=x.i===st.res.imax;s+=`<circle cx="${cxk(k)}" cy="${y(x.v*u.rk)}" r="${isMax?5:bw>9?2.8:1.8}" fill="${isMax?'var(--s2)':'var(--s1)'}" stroke="#fff" stroke-width="${isMax?2:1}" pointer-events="none"/>`})}
   if(gt==='both'){s+=`<polyline fill="none" stroke="var(--s2)" stroke-width="2.4" stroke-linejoin="round" pointer-events="none" points="${cum.map((v,k)=>cxk(k)+','+yc(v)).join(' ')}"/>`;
-    s+=`<text x="${cxk(n-1)}" y="${yc(cum[n-1])-8}" text-anchor="end" style="fill:var(--ink)">누적 ${ft(cum[n-1])} ${lu}</text>`}
-  if(jm>0){const k=jm-1,x=rows[k];s+=`<text x="${cxk(k)}" y="${y(x.v*u.rk)-8}" text-anchor="${k<3?'start':k>n-4?'end':'middle'}" style="fill:var(--ink)">최대 ${u.r==='mm/day'?f1(x.v)+' mm':fv(x.v*u.rk,u)+' '+u.r} · ${x.date}</text>`}
+    s+=`<text x="${cxk(n-1)}" y="${yc(cum[n-1])-8}" text-anchor="end" style="fill:var(--ink)" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">누적 ${ft(cum[n-1])} ${lu}</text>`}
+  if(jm>0){const k=jm-1,x=rows[k],lft=gt==='both'&&k>=8;s+=`<text x="${lft?cxk(k)-bw*.45:cxk(k)}" y="${y(x.v*u.rk)-8}" text-anchor="${lft?'end':k<3?'start':k>n-4?'end':'middle'}" style="fill:var(--ink)" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">최대 ${u.r==='mm/day'?f1(x.v)+' mm':fv(x.v*u.rk,u)+' '+u.r} · ${x.date}</text>`}
   s+=`<line x1="${L}" x2="${Wd-R}" y1="${H-B}" y2="${H-B}" stroke="var(--axis)"/>`+xLabels(rows,cxk,H-B,bw,Wd<520,jm);
   s+=`<text x="${(L+Wd-R)/2}" y="${H-6}" text-anchor="middle">${dd?`날짜 (Day 1 = ${rows[0].date}, Day ${n} = ${rows[n-1].date})`:`Day (Day 1 = ${rows[0].date})`}</text></svg>`;
   box.style.height=H+'px';
@@ -517,9 +517,9 @@ function basisParas(){if(!st.res)return[];const {r,imax,vmax,date,W,span,i0,i1}=
   const rng=`${cw.d[0].date}~${cw.d[29].date}`;
   const tl=tail>0?` 강우 종료 후 ${tail}일의 무강우 기간을 이어 붙여 지하수위의 지연 상승과 소산 과정을 함께 확인하였다.`:'';
   out.push(p===1?`최대일을 30일 강우의 첫날(Day 1)에 두어 ${rng}의 강우를 적용하였다. 해석 초기에 최대강우(${mm(vmax)}/day)가 작용하고 이후 29일간의 실측 후속강우 ${mm(cw.aft)}가 이어지는 조건으로, 최대강우 뒤 후속강우에 의한 지하수위 상승의 지속 영향을 검토하기 위한 배치이다. 최대일 이전의 선행강우는 포함되지 않으므로 초기 지하수위와 함수비 조건은 별도로 설정하였다.${tl}`
-    :p===15?`최대일을 30일 강우의 가운데(Day 15)에 두어 ${rng}의 강우를 적용하였다. 최대일 전 14일간의 실측 선행강우 ${mm(cw.bef)}로 지반의 함수비가 높아진 상태에서 최대강우(${mm(vmax)}/day)가 작용하고, 이후 15일간의 후속강우 ${mm(cw.aft)}까지 이어지는 조건으로, 선행강우의 영향과 최대강우 이후의 지연 응답을 함께 반영하기 위한 배치이다.${tl}`
-    :`최대일을 30일 강우의 마지막 날(Day 30)에 두어 ${rng}의 강우를 적용하였다. 최대일 직전 29일간의 실측 선행강우 ${mm(cw.bef)}를 모두 반영하여 지반이 충분히 젖은 상태에서 최대강우(${mm(vmax)}/day)가 작용하는 조건이다.${tail>0?tl:' 강우 종료 시점이 최대일과 같으므로, 최대강우 이후 지하수위의 지연 상승은 이 조건에 포함되지 않는다.'}`);
-  out.push(`최대일 위치에 따른 30일 누적 강우는 Day 1 배치 ${mm(W[1].tot)}, Day 15 배치 ${mm(W[15].tot)}, Day 30 배치 ${mm(W[30].tot)}이며, 본 검토에서는 Day ${p} 배치(30일 누적 ${mm(cw.tot)})를 적용하였다.`+(cw.m?` 이 기간에 결측 ${cw.m}일이 있어 0 mm로 처리하였다.`:''));
+    :p===15?`최대일을 30일 강우의 가운데(Day 15)에 두어 ${rng}의 강우를 적용하였다. 최대일 전 14일간의 실측 선행강우 ${mm(cw.bef)}가 먼저 내린 뒤 최대강우(${mm(vmax)}/day)가 작용하고, 이후 15일간의 후속강우 ${mm(cw.aft)}까지 이어지는 조건으로, 선행강우의 영향과 최대강우 이후의 지연 응답을 함께 반영하기 위한 배치이다.${tl}`
+    :`최대일을 30일 강우의 마지막 날(Day 30)에 두어 ${rng}의 강우를 적용하였다. 최대일 직전 29일간의 실측 선행강우 ${mm(cw.bef)}를 모두 반영한 뒤 최대강우(${mm(vmax)}/day)가 작용하는 조건으로, 선행강우의 영향을 가장 크게 보는 배치이다.${tail>0?tl:' 강우 종료 시점이 최대일과 같으므로, 최대강우 이후 지하수위의 지연 상승은 이 조건에 포함되지 않는다.'}`);
+  out.push(`최대일 위치에 따른 30일 누적 강우는 Day 1 배치 ${mm(W[1].tot)}, Day 15 배치 ${mm(W[15].tot)}, Day 30 배치 ${mm(W[30].tot)}이며, 본 검토에서는 Day ${p} 배치(30일 누적 ${mm(cw.tot)})를 적용하였다.`+(()=>{const mxp=[1,15,30].reduce((a,b)=>W[b].tot>W[a].tot?b:a,1);return mxp!==p?` 30일 누적 강우는 Day ${mxp} 배치가 가장 크므로, 배치에 따른 안전율 차이는 Day ${mxp} 배치에 대한 추가 해석으로 확인할 필요가 있다.`:''})()+(cw.m?` 이 기간에 결측 ${cw.m}일이 있어 0 mm로 처리하였다.`:''));
   const ex=u.r==='mm/day'?'':` (1 mm/day = ${fv(u.rk,u)} ${u.r})`;
   out.push(`해석 프로그램에는 단면 모델의 길이 단위에 맞춰 일강수량을 ${u.r}${ex}로 환산하고, 각 날의 끝 시각(${u.t}) 대 강우강도의 함수로 입력하였다.`+(c!=null?` 비탈면 경사(θ = ${th}°)를 고려하여 수평면 기준 강우강도에 cosθ(= ${c.toFixed(3)})를 곱한 값을 비탈면 면유량으로 적용하였으며, 침투율 함수에는 경사 보정을 중복 적용하지 않았다.`:''));
   const R=st.ref,cur=R&&R.stations.find(x=>x.code===st.refPick),P=cur&&R.prob[String(cur.code)],p50=P&&P[50]&&P[50][0];
