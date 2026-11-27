@@ -197,7 +197,8 @@ def main():
         p = OUT / "stn" / f"{st['id']}.json"
         if p.exists():
             r = json.loads(p.read_text(encoding="utf-8"))
-            stations.append({**st, "first": r["first"], "last": r["last"]})
+            stations.append({**st, "first": r["first"], "last": r["last"],
+                             "days": sum(v is not None for v in r["rn"])})  # 실제 자료가 있는 날 수
     (OUT / "stations.json").write_text(
         json.dumps({"updated": now.isoformat(timespec="minutes"), "synthetic": MOCK, "stations": stations},
                    ensure_ascii=False, indent=0), encoding="utf-8")

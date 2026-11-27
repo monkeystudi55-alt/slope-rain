@@ -98,6 +98,34 @@ tr.on td{font-weight:700}
 footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;font-size:13px;color:var(--sub)}
 @media(max-width:600px){table{font-size:14px}th,td{padding:7px 5px}}
 .sec.card{margin-top:24px}
+
+/* 지도 (Leaflet 필수 스타일만 인라인) */
+.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-layer{position:absolute;left:0;top:0}
+.leaflet-container{overflow:hidden;background:#e9edf1;outline:0;font:12px "Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}
+.leaflet-container.leaflet-touch-zoom{touch-action:pan-x pan-y}.leaflet-container.leaflet-touch-drag{touch-action:none}.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom{touch-action:none}
+.leaflet-tile{user-select:none;visibility:hidden}.leaflet-tile-loaded{visibility:inherit}
+.leaflet-container img.leaflet-tile{max-width:none!important;max-height:none!important;width:256px;height:256px}
+.leaflet-zoom-animated{transform-origin:0 0}.leaflet-zoom-anim .leaflet-zoom-animated{transition:transform .25s cubic-bezier(0,0,.25,1)}
+.leaflet-zoom-anim .leaflet-tile,.leaflet-pan-anim .leaflet-tile{transition:none}.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden}
+.leaflet-pane{z-index:400}.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}.leaflet-marker-pane{z-index:600}.leaflet-tooltip-pane{z-index:650}.leaflet-popup-pane{z-index:700}
+.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}.leaflet-top{top:0}.leaflet-right{right:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}
+.leaflet-control{float:left;clear:both;pointer-events:auto;position:relative;z-index:800}.leaflet-right .leaflet-control{float:right;margin-right:10px}.leaflet-top .leaflet-control{margin-top:10px}.leaflet-left .leaflet-control{margin-left:10px}.leaflet-bottom .leaflet-control{margin-bottom:0}
+.leaflet-bar{border:1px solid #c8cdd4;border-radius:8px;overflow:hidden;background:#fff}.leaflet-bar a{display:block;width:32px;height:32px;line-height:32px;text-align:center;color:#111827;text-decoration:none;font:600 18px sans-serif;border-bottom:1px solid #e3e6eb}.leaflet-bar a:last-child{border-bottom:0}
+.leaflet-control-attribution{background:rgba(255,255,255,.85);font-size:11px;padding:0 6px;margin:0!important;color:#424b5a}.leaflet-control-attribution a{color:#1d4ed8}
+.leaflet-tooltip{position:absolute;padding:3px 7px;background:#fff;border:1px solid #c8cdd4;border-radius:6px;white-space:nowrap;font-size:12px;color:#111827;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.leaflet-interactive{cursor:pointer}.leaflet-grab{cursor:grab}.leaflet-dragging .leaflet-grab{cursor:grabbing}
+#mapsec[hidden]{display:none}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;margin-top:12px}
+@media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+#map{height:min(520px,62vh);border-radius:10px;border:1px solid var(--line)}
+.near{list-style:none;margin:8px 0 0;padding:0}
+.near li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.near li b{font-weight:600}.near .meta{font-size:13px;color:var(--sub)}
+.near .tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:5px;background:var(--warnbg);color:var(--warn);margin-left:4px}
+.near .btn{min-height:36px;padding:6px 12px;flex:none}
+.coord{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.coord input{font:16px "Noto Sans KR",sans-serif;padding:8px 10px;border:1px solid #cfd4dc;border-radius:8px;background:#fff;color:var(--ink);width:min(260px,100%)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
 </style>
 
 <header class="strip band"><div class="wrap">
@@ -105,6 +133,7 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
   <h1>비탈면 침투해석 강우자료</h1>
   <p>과거 50년 관측 최대 일강수량을 찾아 30일 강우를 만들고, 최대일 위치 세 가지를 비교합니다.</p>
   <div class="ctrl">
+    <button class="btn" id="mapbtn" type="button" style="align-self:end">지도에서 가까운 관측소 찾기</button>
     <label>지점 찾기<input id="q" type="search" placeholder="지점명, 관서, 번호" autocomplete="off"></label>
     <label>지점<select id="stn"></select></label>
     <label>조회 기간(년)<input id="yrs" class="num" type="number" min="10" max="120" value="50"></label>
@@ -115,6 +144,18 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
 </div></header>
 
 <main class="band"><div class="wrap">
+  <section class="sec card" id="mapsec" hidden style="margin-top:20px">
+    <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><h2 style="margin:0">가까운 관측소 찾기</h2><button class="btn" id="mapclose" type="button">닫기</button></div>
+    <p class="cap">지도에서 설계 대상지를 누르거나 좌표를 넣으면 가까운 ASOS 관측소를 거리순으로 보여 줍니다. 옅은 선은 티센망(각 관측소가 가장 가까운 영역)입니다.</p>
+    <div class="coord"><input id="xy" placeholder="위도, 경도 (예: 37.5665, 126.9780)" inputmode="decimal"><button class="btn" id="xygo" type="button">위치 찍기</button></div>
+    <div class="mapgrid">
+      <div><div id="map" role="application" aria-label="관측소 지도"></div>
+        <div class="legend"><span><i style="background:#1d4ed8"></i>관측 50년 이상</span><span><i style="background:#f47230"></i>50년 미만</span><span><i style="background:#111827;border-radius:2px"></i>설계 대상지</span></div></div>
+      <div><h2 style="font-size:17px">가까운 관측소</h2><p class="cap" id="nearcap">지도를 눌러 대상지를 찍어 주세요.</p><ul class="near" id="near"></ul>
+        <div class="row" id="nearact" hidden><button class="btn" id="cphrase" type="button">보고서 문구 복사</button></div><p class="cap" id="phrase"></p></div>
+    </div>
+    <p class="cap" id="metasrc" style="margin-top:10px"></p>
+  </section>
   <div id="warn" class="notice" hidden></div>
   <div class="figs" id="figs"></div>
 
@@ -245,6 +286,7 @@ const U=()=>UNITS[$('#unit').value]||UNITS.d_mday;
 const fv=(v,u)=>v===0?'0':u.r==='m/s'?v.toExponential(4):String(Number(v.toPrecision(6)));
 const ft=t=>t===0?'0':Math.abs(t)<1e-3?Number(t.toPrecision(3)).toExponential():String(Number(t.toPrecision(3)));
 const COL={1:'var(--s1)',15:'var(--s2)',30:'var(--s3)'};
+const MAP={};
 const st={base:'data',meta:null,rec:null,pos:15,cache:{}};
 
 async function getJSON(u){const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
@@ -462,7 +504,7 @@ $('#pkg').onclick=()=>{$('#pkgmsg').hidden=false;
 $('#dcap').onclick=async()=>{try{await navigator.clipboard.writeText(caption());flash('출처 문구를 복사했습니다.')}catch(e){$('#msg').textContent=caption()}};
 
 $('#q').addEventListener('input',e=>{fillStations(e.target.value);load()});
-$('#stn').addEventListener('change',load);
+$('#stn').addEventListener('change',()=>{load();mapSync()});
 ['#yrs','#endd'].forEach(s=>$(s).addEventListener('change',calc));
 ['#th','#tail'].forEach(s=>$(s).addEventListener('input',()=>{conv();draw1()}));
 try{const sv=localStorage.getItem('rainUnit');if(sv&&UNITS[sv])$('#unit').value=sv}catch(e){}
@@ -471,6 +513,52 @@ $('#pos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   document.querySelectorAll('#pos button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('#rain').innerHTML=[150,180,210,240,270,300,330].map(x=>{const y=210-(x-120)*140/240-8;return `<path d="M${x},50 V${y}" stroke="var(--s1)" stroke-width="2"/><path d="M${x-4},${y-7} L${x},${y} L${x+4},${y-7}" fill="none" stroke="var(--s1)" stroke-width="2"/>`}).join('');
 const ro=new ResizeObserver(()=>{if(st.res){draw1();draw2()}});ro.observe($('#f1'));ro.observe($('#f2'));
+// ---- 지도 ----
+const KM=(a,b,c,d)=>{const p=Math.PI/180,dl=(c-a)*p,dn=(d-b)*p,h=Math.sin(dl/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+function loadLeaflet(){return new Promise((res,rej)=>{if(window.L)return res();const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('지도 라이브러리를 불러오지 못했습니다'));document.head.append(sc)})}
+function voronoi(pts,box){/* 반평면 자르기로 티센 다각형. 좌표는 경도×cos(36°), 위도 */
+  const k=Math.cos(36*Math.PI/180),P=pts.map(([la,lo])=>[lo*k,la]);
+  const clip=(poly,a,b,c)=>{const o=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],fp=a*p[0]+b*p[1]-c,fq=a*q[0]+b*q[1]-c;if(fp<=0)o.push(p);if(fp*fq<0){const t=fp/(fp-fq);o.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])}}return o};
+  return P.map((p,i)=>{let poly=[[box[0]*k,box[1]],[box[2]*k,box[1]],[box[2]*k,box[3]],[box[0]*k,box[3]]];
+    for(let j=0;j<P.length&&poly.length;j++){if(j===i)continue;const q=P[j],a=q[0]-p[0],b=q[1]-p[1],c=(q[0]*q[0]+q[1]*q[1]-p[0]*p[0]-p[1]*p[1])/2;poly=clip(poly,a,b,c)}
+    return poly.map(([x,y])=>[y,x/k])})}
+function yrsOf(s){if(s.days!=null)return s.days/365.25;return s.first?((Date.parse(s.last||st.meta.updated)-Date.parse(s.first))/31557600000):0}
+async function openMap(){
+  $('#mapsec').hidden=false;$('#mapsec').scrollIntoView({behavior:'smooth',block:'start'});
+  if(MAP.m){MAP.m.invalidateSize();return}
+  try{if(!MAP.meta)MAP.meta=await getJSON(st.base+'/stations_meta.json');await loadLeaflet()}catch(e){$('#nearcap').textContent='지도를 열지 못했습니다: '+e.message;return}
+  $('#metasrc').textContent='관측소 위치: '+MAP.meta.source+' 지도: © OpenStreetMap 기여자.';
+  const m=MAP.m=L.map('map',{zoomControl:true,attributionControl:true}).setView([36.3,127.8],7);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);
+  MAP.list=st.meta.stations.filter(s=>MAP.meta.stations[s.id]).map(s=>({...s,...MAP.meta.stations[s.id],yrs:yrsOf(s)}));
+  const cells=voronoi(MAP.list.map(s=>[s.lat,s.lon]),[123.5,32.8,132,39]);
+  cells.forEach(c=>{if(c.length>2)L.polygon(c,{color:'#1d4ed8',weight:1,opacity:.35,fill:false,interactive:false}).addTo(m)});
+  MAP.mk={};MAP.list.forEach(s=>{const short=s.yrs<50;MAP.mk[s.id]=L.circleMarker([s.lat,s.lon],{radius:6,color:'#fff',weight:2,fillColor:short?'#f47230':'#1d4ed8',fillOpacity:1}).addTo(m)
+    .bindTooltip(`${s.id} ${esc(s.name)} · 해발 ${s.alt} m · ${s.first?s.first.slice(0,4):'?'}~`).on('click',()=>pick(s.id))});
+  m.on('click',e=>setTarget(e.latlng.lat,e.latlng.lng));
+  try{const t=JSON.parse(localStorage.getItem('rainTarget')||'null');if(t)setTarget(t[0],t[1],true)}catch(e){}
+  mapSync();
+}
+function mapSync(){if(!MAP.mk)return;const id=+$('#stn').value;Object.entries(MAP.mk).forEach(([k,c])=>c.setStyle({radius:+k===id?9:6,color:+k===id?'#111827':'#fff'}))}
+function setTarget(la,lo,quiet){la=+la.toFixed(5);lo=+lo.toFixed(5);MAP.t=[la,lo];
+  if(MAP.tm)MAP.tm.setLatLng([la,lo]);else MAP.tm=L.circleMarker([la,lo],{radius:8,color:'#fff',weight:3,fillColor:'#111827',fillOpacity:1}).addTo(MAP.m);
+  try{localStorage.setItem('rainTarget',JSON.stringify(MAP.t))}catch(e){}
+  $('#xy').value=`${la}, ${lo}`;
+  const near=MAP.list.map(s=>({s,d:KM(la,lo,s.lat,s.lon)})).sort((a,b)=>a.d-b.d).slice(0,5);MAP.near=near;
+  if(MAP.lines)MAP.lines.forEach(l=>l.remove());MAP.lines=near.slice(0,3).map((x,i)=>L.polyline([[la,lo],[x.s.lat,x.s.lon]],{color:i?'#9aa1ad':'#111827',weight:i?1:2,dashArray:i?'4 4':null,interactive:false}).addTo(MAP.m));
+  $('#nearcap').textContent=`대상지 ${la}, ${lo}에서 가까운 순서입니다. 첫 번째가 티센망 기준 관측소입니다.`;
+  $('#near').innerHTML=near.map((x,i)=>`<li><div><b>${i+1}. ${x.s.id} ${esc(x.s.name)}</b>${x.s.yrs<50?'<span class="tag">50년 미만</span>':''}<div class="meta">${x.d.toFixed(1)} km · 해발 ${x.s.alt} m · ${x.s.first?x.s.first.slice(0,4):'?'}년부터, 실제 자료 약 ${Math.floor(x.s.yrs)}년</div></div><button class="btn" data-id="${x.s.id}" type="button">이 지점 보기</button></li>`).join('');
+  $('#near').querySelectorAll('button').forEach(b=>b.onclick=()=>pick(+b.dataset.id));
+  const n=near[0];MAP.phrase=`설계 대상지(위도 ${la}, 경도 ${lo})는 티센망 기준 기상청 ${n.s.name} 관측소(지점번호 ${n.s.id}, 해발 ${n.s.alt} m) 영역에 속하며, 대상지와의 직선거리는 약 ${n.d.toFixed(1)} km입니다. 같은 관측소의 ${n.s.first?n.s.first.slice(0,4):'?'}년 이후 일강수량 자료를 적용하였습니다.`;
+  $('#phrase').textContent=MAP.phrase;$('#nearact').hidden=false;
+  if(!quiet)MAP.m.panTo([la,lo]);
+}
+function pick(id){$('#q').value='';fillStations('');$('#stn').value=String(id);load();mapSync();flash2(`${id}번 관측소로 바꿨습니다.`);$('#figs').scrollIntoView({behavior:'smooth',block:'start'})}
+function flash2(t){const m=$('#msg');if(m){m.textContent=t;setTimeout(()=>m.textContent='',3000)}}
+$('#mapbtn').onclick=openMap;$('#mapclose').onclick=()=>{$('#mapsec').hidden=true};
+$('#xygo').onclick=()=>{const v=$('#xy').value.split(/[ ,]+/).map(Number).filter(x=>!isNaN(x));if(v.length<2){$('#nearcap').textContent='위도, 경도를 쉼표로 넣어 주세요.';return}let [a,b]=v;if(a>b)[a,b]=[b,a];if(a<32||a>39.5||b<124||b>132){$('#nearcap').textContent='국내 범위의 좌표가 아닙니다.';return}setTarget(a,b)};
+$('#xy').addEventListener('keydown',e=>{if(e.key==='Enter')$('#xygo').click()});
+$('#cphrase').onclick=async()=>{try{await navigator.clipboard.writeText(MAP.phrase);$('#nearcap').textContent='보고서 문구를 복사했습니다.'}catch(e){}};
 boot().catch(e=>{$('#warn').hidden=false;$('#warn').textContent='불러오기 오류: '+e.message});
 }
 </script>
