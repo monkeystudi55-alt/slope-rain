@@ -1,0 +1,391 @@
+<title>비탈면 침투해석 강우자료</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 설계 보고서에 들어갈 입력 강우를 뽑는 실무 도구
+   IDEA 엔지니어링 데이터시트: 지점 하나의 강우 기록에서 설계 입력값 한 장을 뽑아낸다
+   PICTURE 최대일을 품은 30일 일강수량 막대 (선택한 배치), 아래에 세 배치의 누적 곡선
+   COLOUR 흰 바탕, 코발트 제목띠 #1240e0, 막대 파랑 #257de0, 최대일 주황 #f47230, 세 창 파랑·주황·청록
+   TYPE Space Grotesk(숫자·제목) + Noto Sans KR(본문)
+   LAYOUT 노트북: 제목띠(지점·기간 입력) → 핵심 수치 줄 → 좌 2/3 막대그림, 우 1/3 세 창 비교표. 폰: 세로로 쌓음 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--panel:light-dark(#f4f6fd,#121829);--ink:light-dark(#14161a,#eceef5);--sub:light-dark(#5b6170,#9aa2b5);--line:light-dark(#e3e6ee,#262d40);--axis:light-dark(#c2c6d0,#3a4256);--strip:light-dark(#1240e0,#1a3ab8);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--warn:light-dark(#9a5b00,#fbb315);--warnbg:light-dark(#fff4dc,#2a2110)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--strip);color:#fff;padding-block:18px 16px}
+.strip h1{font:700 clamp(26px,3.4vw,38px)/1.1 "Space Grotesk","Noto Sans KR",sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.strip p{margin:0;color:#dfe6ff;font-size:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-top:14px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#dfe6ff}
+.ctrl input,.ctrl select{font:16px "Noto Sans KR",sans-serif;padding:8px 10px;border:1px solid #8ea4f5;border-radius:6px;background:#fff;color:#14161a}
+#q{width:min(260px,70vw)}
+#stn{width:min(300px,80vw)}
+.num{width:6.5em}
+.seg{display:inline-flex;border:1px solid #8ea4f5;border-radius:6px;overflow:hidden}
+.seg button{font:600 15px "Space Grotesk","Noto Sans KR",sans-serif;padding:8px 14px;border:0;background:transparent;color:#fff;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--strip)}
+.seg button:focus-visible,.btn:focus-visible{outline:2px solid #ffd34d;outline-offset:2px}
+.notice{background:var(--warnbg);color:var(--warn);padding:10px 14px;border-radius:6px;margin-top:14px;font-size:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:2px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:20px}
+.figs div{background:var(--bg);padding:12px 14px}
+.figs b{display:block;font:700 clamp(24px,2.6vw,32px)/1.1 "Space Grotesk",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.figs span{font-size:13px;color:var(--sub)}
+.main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;margin-top:24px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+h2{font:600 19px/1.3 "Space Grotesk","Noto Sans KR",sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+.cap{font-size:13px;color:var(--sub);margin:0 0 8px}
+.fig{position:relative;min-height:320px}
+.fig.sm{min-height:260px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Noto Sans KR",sans-serif;fill:var(--sub);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 8px;border-radius:4px;white-space:nowrap;transform:translate(-50%,-110%)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--sub);font-size:13px}
+td{font-variant-numeric:tabular-nums}
+tr.on td{font-weight:700}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+.sec{margin-top:36px;padding-bottom:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.btn{font:500 14px "Noto Sans KR",sans-serif;padding:8px 12px;border:1px solid var(--axis);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--s1)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.row label{font-size:14px;display:flex;gap:6px;align-items:center}
+.row input{font:16px "Noto Sans KR",sans-serif;width:5.5em;padding:6px 8px;border:1px solid var(--axis);border-radius:6px;background:var(--bg);color:var(--ink)}
+.note{font-size:14px;color:var(--sub);max-width:70ch}
+.note li{margin-bottom:6px}
+.cosfig{margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:8px}
+.cosfig svg{width:100%;height:auto;display:block}
+.cosfig svg text{font-size:19px}
+.cosfig figcaption{font-size:14px;color:var(--sub);margin-top:6px}
+footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;font-size:13px;color:var(--sub)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+
+<header class="strip band"><div class="wrap">
+  <h1>비탈면 침투해석 강우자료</h1>
+  <p>과거 50년 관측 최대 일강수량을 찾아 30일 강우를 만들고, 최대일 위치 세 가지를 비교합니다.</p>
+  <div class="ctrl">
+    <label>지점 찾기<input id="q" type="search" placeholder="지점명, 관서, 번호" autocomplete="off"></label>
+    <label>지점<select id="stn"></select></label>
+    <label>조회 기간(년)<input id="yrs" class="num" type="number" min="10" max="120" value="50"></label>
+    <label>기준 종료일<input id="endd" type="date"></label>
+    <label>최대일 위치<span class="seg" id="pos" role="group" aria-label="최대일 위치"><button data-p="1" aria-pressed="false">1일째</button><button data-p="15" aria-pressed="true">15일째</button><button data-p="30" aria-pressed="false">30일째</button></span></label>
+  </div>
+  <div id="synth" class="notice" hidden>가상 자료로 동작 중입니다. 지점과 값은 모두 난수로 만든 것이며 실제 관측값이 아닙니다. 인증키를 넣고 자료를 받으면 실제 기상청 자료로 바뀝니다.</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div id="warn" class="notice" hidden></div>
+  <div class="figs" id="figs"></div>
+
+  <div class="main">
+    <section>
+      <h2 id="t1">30일 일강수량</h2>
+      <p class="cap" id="c1"></p>
+      <div class="fig" id="f1"></div>
+    </section>
+    <section class="panel">
+      <h2>최대일 위치별 비교</h2>
+      <p class="cap">같은 최대일을 30일 창의 1일째·15일째·30일째에 둔 세 경우입니다. 어느 창이 가장 불리한지는 침투해석으로만 판단할 수 있어 여기서는 강우량만 비교합니다.</p>
+      <div class="scroll"><table id="tw"></table></div>
+      <h2 style="margin-top:18px">최대일 직전 실제 누적강우</h2>
+      <p class="cap">창 위치와 상관없는 실측값입니다. 선행강우로 지반이 얼마나 젖어 있었는지 설명할 때 씁니다.</p>
+      <div class="scroll"><table id="ta"></table></div>
+    </section>
+  </div>
+
+  <section class="sec">
+    <h2 id="t2">세 배치의 누적 강우</h2>
+    <p class="cap">가로축은 창 안의 일차, 세로축은 누적 강우량(mm)입니다.</p>
+    <div class="fig sm" id="f2"></div>
+  </section>
+
+  <section class="sec two">
+    <div>
+      <h2>상위 호우 5건</h2>
+      <p class="cap">조회 기간의 일강수량 상위 날짜입니다. 3일 이내로 붙은 날은 같은 호우로 보고 한 번만 셉니다.</p>
+      <div class="scroll"><table id="tt"></table></div>
+    </div>
+    <div>
+      <h2>해석 입력값</h2>
+      <p class="cap">선택한 창의 일강수량을 면유량 단위로 바꿉니다. 경사각을 넣으면 q′ = q × cosθ도 함께 냅니다.</p>
+      <figure class="cosfig">
+        <svg viewBox="0 0 520 250" role="img" aria-label="경사면에 내리는 강우의 수평 투영 원리">
+          <path d="M0,210 H120 L360,70 H520 V250 H0 Z" fill="var(--panel)" stroke="var(--axis)"/>
+          <path d="M120,210 L360,70" stroke="var(--ink)" stroke-width="2.5" fill="none"/>
+          <g id="rain"></g>
+          <path d="M120,38 H360" stroke="var(--s2)" stroke-width="2"/><path d="M120,30 V46 M360,30 V46" stroke="var(--s2)" stroke-width="2"/>
+          <text x="240" y="24" text-anchor="middle" style="fill:var(--ink)">L·cosθ (비를 받는 수평 폭)</text>
+          <path d="M131,229 L371,89" stroke="var(--sub)" stroke-width="1.5"/><path d="M127,222 L135,236 M367,82 L375,96" stroke="var(--sub)" stroke-width="1.5"/>
+          <text x="306" y="158" text-anchor="middle" transform="rotate(-30.3 306 158)">L (경사면 길이)</text>
+          <path d="M175,210 A55,55 0 0 0 167.5,182.3" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+          <text x="182" y="204" style="fill:var(--ink)">θ</text>
+          <path d="M120,210 H200" stroke="var(--ink)" stroke-dasharray="4 4"/>
+          <text x="14" y="110" style="fill:var(--s1)">↓ q</text><text x="14" y="134">수평면 기준</text><text x="14" y="156">강우강도</text>
+        </svg>
+        <figcaption>비는 수직으로 떨어지므로 길이 L인 경사면이 받는 비의 양은 수평 투영 폭 L·cosθ만큼입니다. 이를 경사면 길이 L로 나누면 경사면 단위면적당 유입량은 <b>q′ = q·cosθ</b>입니다. 예: 1:1.5 비탈(θ≈33.7°)은 0.83배, 45°는 0.71배.</figcaption>
+      </figure>
+      <p class="cap"><b>참고용</b>: SoilWorks 침투해석의 면유량 경계에는 "침투율"(면유량이 실제 지반에 침투되는 비율) 항목이 있고, "침투율 함수"는 요소 경계선의 기울기(X축과 평행 0°, 방향 무관 0~90°)에 대한 침투율 값을 <b>사용자가 직접 입력</b>해 정의합니다. 매뉴얼에 경사에 따른 자동 감소(cosθ)나 기본 함수는 나와 있지 않습니다(<a href="https://manual.midasuser.com/KR/SOILWORKS/latest/seepage/%EA%B2%BD%EA%B3%84%EC%A1%B0%EA%B1%B4%ED%95%B4%EC%84%9D/boundary/Surface_Flux.html" target="_blank" rel="noopener">면유량</a>, <a href="https://manual.midasuser.com/KR/SOILWORKS/latest/seepage/%EA%B2%BD%EA%B3%84%EC%A1%B0%EA%B1%B4%ED%95%B4%EC%84%9D/boundary/SeepageRateFunction.html" target="_blank" rel="noopener">침투율함수</a>, SoilWorks 온라인 도움말, 2026-07-09 수정판). 그래서 두 가지 중 <b>하나만</b> 쓰세요. ① 강우는 수평면 기준 값 그대로 넣고 아래 표의 cosθ를 침투율 함수로 입력, 또는 ② 아래 변환표의 q′(= q·cosθ)를 면유량에 넣고 침투율은 1. 둘 다 적용하면 cosθ가 두 번 곱해집니다.</p>
+      <details class="cap"><summary>침투율 함수 입력용 각도–cosθ 표</summary><table><thead><tr><th>각도(°)</th><th>값 (cosθ)</th><th>비탈 경사</th></tr></thead><tbody><tr><td>0</td><td>1.000</td><td></td></tr><tr><td>10</td><td>0.985</td><td></td></tr><tr><td>20</td><td>0.940</td><td></td></tr><tr><td>26.6</td><td>0.894</td><td>1:2.0</td></tr><tr><td>30</td><td>0.866</td><td></td></tr><tr><td>33.7</td><td>0.832</td><td>1:1.5</td></tr><tr><td>40</td><td>0.766</td><td></td></tr><tr><td>45</td><td>0.707</td><td>1:1.0</td></tr><tr><td>50</td><td>0.643</td><td></td></tr><tr><td>60</td><td>0.500</td><td></td></tr><tr><td>70</td><td>0.342</td><td></td></tr><tr><td>80</td><td>0.174</td><td></td></tr><tr><td>90</td><td>0.000</td><td></td></tr></tbody></table><p>값은 수평 투영 기준(q′ = q·cosθ)의 계산값입니다. 실제 침투율(유출·표면 흐름 반영)을 정하는 것은 설계자 판단입니다.</p></details>
+      <div class="row">
+        <label>비탈면 경사각 θ<input id="th" type="number" min="0" max="80" step="0.1" placeholder="예: 33.7">°</label>
+        <label>강우 뒤 무강우 일수<input id="tail" type="number" min="0" max="60" value="0"></label>
+      </div>
+      <div class="row">
+        <button class="btn" id="dcsv">CSV 받기</button>
+        <button class="btn" id="dsvg">그래프 SVG</button>
+        <button class="btn" id="dpng">그래프 PNG</button>
+        <button class="btn" id="dcap">출처 문구 복사</button>
+      </div>
+      <p class="cap" id="msg" aria-live="polite"></p>
+      <div class="row"><button class="btn" id="pkg">보고서 패키지(준비 중) – 출시 알림 받기</button></div>
+      <p class="cap" id="pkgmsg" aria-live="polite" hidden>준비 중입니다. 관심 표시 감사합니다. 개인정보는 받지 않으며, 출시 소식은 블로그(gaianote.tistory.com)에 올립니다.</p>
+      <div class="scroll" style="max-height:340px;overflow-y:auto"><table id="tc"></table></div>
+    </div>
+  </section>
+
+  <section class="sec" id="refsec" hidden>
+    <h2>참고 확률강우량 (지역빈도해석)</h2>
+    <p class="cap" id="refcap"></p>
+    <p class="cap" id="refterms">출처: 환경부 한강홍수통제소, 국가수자원관리종합정보시스템(WAMIS) 「전국 하천유역 홍수량 및 확률강우량 정보」 확률강우량(지역빈도해석). 공공기관이 공개한 자료를 무료 참고값으로 그대로 옮겨 표시합니다.</p>
+    <div class="row"><label>WAMIS 관측소<select id="refst" style="font:16px 'Noto Sans KR',sans-serif;padding:6px 8px;border:1px solid var(--axis);border-radius:6px;background:var(--bg);color:var(--ink);max-width:80vw"></select></label></div>
+    <div class="two">
+      <div class="scroll"><table id="tr"></table></div>
+      <ul class="note" id="refnote"></ul>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>쓰는 방법과 한계</h2>
+    <ul class="note">
+      <li>근거: 한국도로공사 「도로설계요령」(2020) 제2권 토공 및 배수, 5편 토공, 7.6.1 안전율 (4)항(158쪽)은 강우 침투를 고려한 해석에서 "최근 50년 동안 해당지역의 일 최대강우량이 발생한 시점을 기점으로 하여 1개월 동안의 지속시간을 강우조건으로 입력"하도록 합니다(2009년판 제2권 7.6과 같은 문구). 최대일을 30일 중 어디에 둘지는 정하지 않아 세 위치를 비교합니다.</li>
+      <li>같은 항은 이 50년 강우자료가 "실무자가 기상청 자료실에서 쉽게 구할 수 있는 자료"이고 "빈도에 따른 강우조건의 변화가 사면 안정에 미치는 영향은 크지 않은 편"이라고 적고 있습니다. 이 도구가 빈도해석값이 아닌 관측 최대값을 쓰는 근거입니다. 다만 같은 절의 표 7.9(156쪽)는 우기 침투해석에 "설계계획빈도에 따른 해당 지역의 강우강도, 강우지속시간 등을 고려"하라고 적고 있어 표현이 다릅니다. 발주처 지침도 함께 확인하세요.</li>
+      <li>같은 항은 토층이 얇거나 느슨한 사질토, 화강풍화토 구간에서 강우 침투를 고려한 얕은 파괴 해석도 요구합니다. 이 도구의 30일 강우는 그 해석의 입력으로도 쓸 수 있습니다.</li>
+      <li>기본값 15일째는 선행강우로 젖은 지반에 최대강우가 오는 경우와, 그 뒤의 지연 응답을 함께 보려는 실무 관행입니다. 문헌으로 정해진 값은 아닙니다.</li>
+      <li>"과거 50년 관측 최대"는 실제로 관측된 가장 큰 값입니다. 50년 빈도(재현기간) 확률강우량과는 다릅니다.</li>
+      <li>기상청 자료에서 일강수량이 비어 있는 날은 강수 없음(0 mm)으로 처리했습니다. 관측 결측과 구분되지 않을 수 있어, 응답에 날짜 자체가 없는 날만 결측으로 셉니다.</li>
+      <li>지점 위치 검색(가까운 지점 찾기)은 아직 없습니다. 지점명으로 찾아 주세요.</li>
+    </ul>
+  </section>
+  <footer id="foot"></footer>
+</div></main>
+
+<script>
+{
+/* 수요 측정: 버튼 클릭 수만 센다. 개인정보·쿠키 없음.
+   집계 서비스(GoatCounter 등 쿠키 없는 방식)를 붙이면 COUNT_URL에 주소를 넣는다. 비어 있으면 화면 안내만 한다. */
+const COUNT_URL='https://yunty.goatcounter.com/count';
+/* 배포 사이트에서만 집계(미리보기·로컬 제외). 쿠키·개인정보 없음. */
+const COUNT_ON=location.protocol==='https:'&&!/(^|\.)claude|localhost|127\.0\.0\.1|usercontent/.test(location.hostname);
+function gc(path,title,ev){if(!COUNT_URL||!COUNT_ON)return;try{const q=new URLSearchParams({p:path,t:title,r:document.referrer||'',s:screen.width+','+screen.height+','+(devicePixelRatio||1),rnd:Math.random().toString(36).slice(2)});if(ev)q.set('e','true');(new Image()).src=COUNT_URL+'?'+q}catch(e){}}
+gc(location.pathname||'/',document.title||'강우 자료',false);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5;
+const toD=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const f1=v=>v==null?'–':v.toFixed(1);
+const POS=[1,15,30];
+const COL={1:'var(--s1)',15:'var(--s2)',30:'var(--s3)'};
+const st={base:'data',meta:null,rec:null,pos:15,cache:{}};
+
+async function getJSON(u){const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
+
+async function boot(){
+  for(const b of ['data','data-sample']){
+    try{st.meta=await getJSON(b+'/stations.json');st.base=b;break}catch(e){}
+  }
+  if(!st.meta){$('#warn').hidden=false;$('#warn').textContent='자료 파일(data/stations.json)을 찾지 못했습니다. README의 순서대로 자료를 먼저 받아 주세요.';return}
+  $('#synth').hidden=!st.meta.synthetic;
+  fillStations('');
+  $('#foot').textContent=`자료: 기상청 지상(종관, ASOS) 일자료 조회서비스, 공공데이터포털(공공누리 제1유형). 자료 갱신 ${st.meta.updated||'–'}.`;
+  try{st.ref=await getJSON('data-ref/wamis_prob.json');
+    $('#refst').innerHTML=st.ref.stations.map(x=>`<option value="${x.code}">${esc(x.name)} (${esc(x.agency)}${x.asos?' '+x.asos:''})</option>`).join('');
+    $('#refst').addEventListener('change',()=>{st.refPick=+$('#refst').value;refRender()});
+    $('#refsec').hidden=false}catch(e){st.ref=null}
+  await load();
+}
+function fillStations(q){
+  const k=q.trim().toLowerCase();
+  const list=st.meta.stations.filter(s=>!k||(s.name+s.office+s.id).toLowerCase().includes(k));
+  const cur=$('#stn').value;
+  $('#stn').innerHTML=list.map(s=>`<option value="${s.id}">${s.id} ${esc(s.name)} (${s.first?s.first.slice(0,4):'?'}~)</option>`).join('');
+  if(list.some(s=>String(s.id)===cur))$('#stn').value=cur;
+}
+async function load(){
+  const id=$('#stn').value;if(!id)return;
+  st.rec=st.cache[id]||(st.cache[id]=await getJSON(`${st.base}/stn/${id}.json`));
+  $('#endd').max=st.rec.last;$('#endd').min=st.rec.first;
+  if(!$('#endd').value||$('#endd').value>st.rec.last||$('#endd').value<st.rec.first)$('#endd').value=st.rec.last;
+  calc();
+}
+
+function calc(){
+  const r=st.rec,t0=toD(r.first),rn=r.rn;
+  const yrs=Math.max(1,+$('#yrs').value||50);
+  const endT=toD($('#endd').value||r.last);
+  const e=new Date(endT);const sT=Date.UTC(e.getUTCFullYear()-yrs,e.getUTCMonth(),e.getUTCDate())+DAY;
+  const i0=Math.max(0,Math.round((sT-t0)/DAY)),i1=Math.min(rn.length-1,Math.round((endT-t0)/DAY));
+  let imax=-1,vmax=-1,miss=0;
+  for(let i=i0;i<=i1;i++){const v=rn[i];if(v==null){miss++;continue}if(v>vmax){vmax=v;imax=i}}
+  const span=(i1-i0+1)/365.25;
+  const w=$('#warn');const short=sT<t0;
+  w.hidden=!(short||miss>0);
+  w.textContent=(short?`이 지점의 관측은 ${r.first}부터라 조회 기간이 약 ${span.toFixed(1)}년입니다. ${yrs}년에 못 미치므로 관측 기간이 긴 주변 지점과 비교해 주세요. `:'')+(miss?`조회 기간에 응답이 없는 날(결측)이 ${miss}일 있습니다.`:'');
+  if(imax<0)return;
+  const date=i=>iso(t0+i*DAY);
+  const ante=k=>{let s=0,m=0;for(let i=imax-k;i<imax;i++){if(i<0||rn[i]==null)m++;else s+=rn[i]}return{s,m}};
+  const win=p=>{const s=imax-(p-1),d=[];let tot=0,bef=0,aft=0,m=0;
+    for(let j=0;j<30;j++){const i=s+j,v=(i<0||i>=rn.length)?null:rn[i];d.push({j:j+1,i,date:date(i),v});if(v==null){m++;continue}tot+=v;if(i<imax)bef+=v;else if(i>imax)aft+=v}
+    return{p,d,tot,bef,aft,m}};
+  const W=Object.fromEntries(POS.map(p=>[p,win(p)]));
+  // 상위 5건
+  const idx=[];for(let i=i0;i<=i1;i++)if(rn[i]!=null)idx.push(i);
+  idx.sort((a,b)=>rn[b]-rn[a]);const top=[];
+  for(const i of idx){if(top.every(j=>Math.abs(i-j)>3))top.push(i);if(top.length===5)break}
+  st.res={r,imax,vmax,date,W,ante,top,yrs,span,i0,i1};
+  render();
+}
+
+function render(){
+  const {r,imax,vmax,date,W,ante,top,span,i0,i1}=st.res,p=st.pos,cw=W[p];
+  const a29=ante(29);
+  $('#figs').innerHTML=[
+    [`${f1(vmax)} mm`,`과거 ${Math.round(span)}년 관측 최대 일강수량`],
+    [date(imax),'최대일'],
+    [`${f1(cw.tot)} mm`,`30일 합계 (최대일 ${p}일째)`],
+    [`${f1(a29.s)} mm`,'최대일 직전 29일 실제 누적'],
+  ].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('#t1').textContent=`30일 일강수량, 최대일 ${p}일째`;
+  $('#c1').textContent=`${r.id} ${r.name} · ${cw.d[0].date} ~ ${cw.d[29].date} · 조회 기간 ${date(i0)} ~ ${date(i1)}`;
+  $('#tw').innerHTML='<tr><th>배치</th><th>30일 합계</th><th>최대일 전</th><th>최대일 후</th><th>결측</th></tr>'+POS.map(q=>{const x=W[q];
+    return `<tr class="${q===p?'on':''}"><td><span class="sw" style="background:${COL[q]}"></span>${q}일째</td><td>${f1(x.tot)}</td><td>${f1(x.bef)}</td><td>${f1(x.aft)}</td><td>${x.m}일</td></tr>`}).join('');
+  $('#ta').innerHTML='<tr><th>최대일 직전</th><th>누적 강우(mm)</th><th>결측</th></tr>'+[7,14,29].map(k=>{const x=ante(k);return `<tr><td>${k}일</td><td>${f1(x.s)}</td><td>${x.m}일</td></tr>`}).join('');
+  $('#tt').innerHTML='<tr><th>순위</th><th>날짜</th><th>일강수량(mm)</th></tr>'+top.map((i,k)=>`<tr><td>${k+1}</td><td>${date(i)}</td><td>${f1(r.rn[i])}</td></tr>`).join('');
+  conv();draw1();draw2();refRender();
+}
+
+function series(){
+  const cw=st.res.W[st.pos],n=Math.max(0,Math.min(60,+$('#tail').value||0));
+  const out=cw.d.map(x=>({...x,tail:false}));
+  const last=toD(cw.d[29].date);
+  for(let k=1;k<=n;k++)out.push({j:30+k,date:iso(last+k*DAY),v:0,tail:true});
+  return out;
+}
+function conv(){
+  const th=parseFloat($('#th').value),c=isNaN(th)?null:Math.cos(th*Math.PI/180);
+  const rows=series();
+  $('#tc').innerHTML=`<tr><th>일차</th><th>날짜</th><th>mm/day</th><th>m/s</th>${c!=null?'<th>q·cosθ (m/s)</th>':''}</tr>`+rows.map(x=>{const ms=x.v==null?null:x.v/1000/86400;
+    return `<tr class="${x.i===st.res.imax?'on':''}"><td>${x.j}${x.tail?' (무강우)':''}</td><td>${x.date}</td><td>${f1(x.v)}</td><td>${ms==null?'–':ms?ms.toExponential(3):'0'}</td>${c!=null?`<td>${ms==null?'–':ms?(ms*c).toExponential(3):'0'}</td>`:''}</tr>`}).join('');
+  st.rows=rows;st.cos=c;
+}
+
+function niceMax(v){if(v<=0)return 10;const e=10**Math.floor(Math.log10(v)),m=v/e;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*e}
+function ticks(mx){return [0,.25,.5,.75,1].map(k=>k*mx)}
+
+function draw1(){
+  const box=$('#f1');const Wd=box.clientWidth,H=box.clientHeight;if(!Wd)return;
+  const rows=series(),n=rows.length,L=48,R=12,T=24,B=40;
+  const vals=rows.map(x=>x.v||0),mx=niceMax(Math.max(...vals));
+  const bw=(Wd-L-R)/n,y=v=>T+(H-T-B)*(1-v/mx);
+  let s=`<svg viewBox="0 0 ${Wd} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="일강수량 막대그래프">`;
+  s+=ticks(mx).map(t=>`<line x1="${L}" x2="${Wd-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${t%1?t.toFixed(1):t}</text>`).join('');
+  s+=`<text x="${L}" y="14" text-anchor="start">mm/day</text>`;
+  const step=Wd<520?(n>35?10:5):(n>32?5:1);const jm=rows.findIndex(x=>x.i===st.res.imax)+1;
+  rows.forEach((x,k)=>{const X=L+k*bw+Math.max(1,bw*.12),w=Math.max(1,bw*.76),isMax=x.i===st.res.imax;
+    if(x.v>0){const h=Math.max(1,H-B-y(x.v));s+=`<path d="M${X},${H-B}v${-h+Math.min(3,w/2)}q0,${-Math.min(3,w/2)} ${Math.min(3,w/2)},${-Math.min(3,w/2)}h${w-2*Math.min(3,w/2)}q${Math.min(3,w/2)},0 ${Math.min(3,w/2)},${Math.min(3,w/2)}v${h-Math.min(3,w/2)}z" fill="${isMax?'var(--s2)':x.tail?'var(--axis)':'var(--s1)'}"/>`}
+    if(x.v==null)s+=`<text x="${X+w/2}" y="${H-B-4}" text-anchor="middle">×</text>`;
+    s+=`<rect x="${L+k*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent" data-k="${k}"/>`;
+    if(((x.j-1)%step===0&&Math.abs(x.j-jm)>=(Wd<520?3:2))||isMax)s+=`<text x="${X+w/2}" y="${H-B+16}" text-anchor="middle">${x.j}</text>`;
+    if(isMax)s+=`<text x="${X+w/2}" y="${y(x.v)-6}" text-anchor="${k<3?'start':k>n-4?'end':'middle'}" style="fill:var(--ink)">최대 ${f1(x.v)} mm · ${x.date}</text>`;
+  });
+  s+=`<line x1="${L}" x2="${Wd-R}" y1="${H-B}" y2="${H-B}" stroke="var(--axis)"/><text x="${(L+Wd-R)/2}" y="${H-6}" text-anchor="middle">창 안 일차 (${rows[0].date} 시작)</text></svg>`;
+  box.innerHTML=s+'<div class="tip" hidden></div>';
+  const tip=box.querySelector('.tip');
+  box.querySelector('svg').addEventListener('pointermove',ev=>{const k=ev.target.dataset&&ev.target.dataset.k;if(k==null){tip.hidden=true;return}const x=rows[+k];
+    tip.textContent=`${x.j}일째 · ${x.date} · ${x.v==null?'결측':f1(x.v)+' mm'}`;tip.hidden=false;const rc=box.getBoundingClientRect();tip.style.left=Math.min(Math.max(ev.clientX-rc.left,70),rc.width-70)+'px';tip.style.top=(ev.clientY-rc.top)+'px'});
+  box.querySelector('svg').addEventListener('pointerleave',()=>tip.hidden=true);
+}
+
+function draw2(){
+  const box=$('#f2');const Wd=box.clientWidth,H=box.clientHeight;if(!Wd)return;
+  const L=40,R=Wd<520?70:90,T=16,B=36,W=st.res.W,nar=Wd<520;
+  const cum=POS.map(p=>{let c=0;return W[p].d.map(x=>c+=x.v||0)});
+  const mx=niceMax(Math.max(...cum.map(a=>a[29])));
+  const X=j=>L+(Wd-L-R)*(j/29),Y=v=>T+(H-T-B)*(1-v/mx);
+  let s=`<svg viewBox="0 0 ${Wd} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="세 배치의 누적 강우 곡선">`;
+  s+=ticks(mx).map(t=>`<line x1="${L}" x2="${Wd-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(t)+4}" text-anchor="end">${t}</text>`).join('');
+  [1,5,10,15,20,25,30].forEach(j=>{s+=`<text x="${X(j-1)}" y="${H-B+16}" text-anchor="middle">${j}</text>`});
+  s+=`<line x1="${L}" x2="${Wd-R}" y1="${H-B}" y2="${H-B}" stroke="var(--axis)"/>`;
+  const ends=POS.map((p,k)=>({p,y:Y(cum[k][29])})).sort((a,b)=>a.y-b.y);
+  for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<16)ends[k].y=ends[k-1].y+16;
+  POS.forEach((p,k)=>{const on=p===st.pos;
+    s+=`<polyline fill="none" stroke="${COL[p]}" stroke-width="${on?3:2}" stroke-linejoin="round" opacity="${on?1:.75}" points="${cum[k].map((v,j)=>X(j)+','+Y(v)).join(' ')}"/>`;
+    s+=`<circle cx="${X(p-1)}" cy="${Y(cum[k][p-1])}" r="4.5" fill="${COL[p]}" stroke="var(--bg)" stroke-width="2"/>`;
+    const e=ends.find(x=>x.p===p);s+=`<text x="${X(29)+8}" y="${e.y+4}" style="fill:var(--ink)">${p}일${nar?'':'째'} ${Math.round(cum[k][29])}</text>`});
+  s+=`<text x="${(L+Wd-R)/2}" y="${H-4}" text-anchor="middle">창 안 일차 · 점은 최대일</text></svg>`;
+  box.innerHTML=s;
+}
+
+const esc2=x=>String(x);
+function refRender(){
+  const R=st.ref;if(!R||!st.res)return;
+  const {r,vmax,date,imax}=st.res;
+  let auto=R.stations.find(x=>x.asos===r.id),why='';
+  if(auto)why=`ASOS ${r.id} ${r.name}과 같은 기상청 관측소입니다.`;
+  if(!auto&&st.meta.synthetic){auto=R.stations.find(x=>x.asos===108);why='가상 지점이라 예시로 서울(108) 값을 보여 줍니다.'}
+  if(st.refFor!==r.id){st.refFor=r.id;st.refPick=auto?auto.code:null}
+  const cur=R.stations.find(x=>x.code===st.refPick);
+  if(!cur){$('#refst').value='';$('#refcap').textContent=`ASOS ${r.id} ${r.name}과 같은 관측소가 WAMIS 615곳에 없습니다. 가까운 관측소를 직접 골라 주세요.`;$('#tr').innerHTML='';$('#refnote').innerHTML='';return}
+  $('#refst').value=String(cur.code);
+  $('#refcap').textContent=(st.refPick===(auto&&auto.code)?why+' ':'직접 고른 관측소입니다. ')+`관측 ${cur.years||'?'}년(~2017), 위도 ${cur.lat}, 경도 ${cur.lon}.`;
+  const P=R.prob[String(cur.code)],D=R.durations_hr,show=[10,20,30,50,100,200].filter(t=>P[t]);
+  $('#tr').innerHTML=`<tr><th>재현기간</th>${D.map(d=>`<th>${d}시간(mm)</th>`).join('')}</tr>`+show.map(t=>`<tr class="${t===50?'on':''}"><td>${t}년</td>${P[t].map(v=>`<td>${v.toFixed(1)}</td>`).join('')}</tr>`).join('');
+  const p50=P[50]&&P[50][0];
+  $('#refnote').innerHTML=[
+    p50?`${r.id} ${r.name}의 관측 최대 일강수량 ${f1(vmax)} mm(${date(imax)})는 ${esc2(cur.name)} 의 50년 빈도 24시간 확률강우량 ${p50.toFixed(1)} mm의 ${(vmax/p50*100).toFixed(0)}%입니다.`:'',
+    '관측값은 하루(0~24시) 합계이고, 확률강우량은 임의 24시간 최대값입니다. 같은 비가 와도 일 합계가 더 작게 나오므로 둘을 같은 값으로 비교하면 안 됩니다.',
+    '도로설계요령(2020) 7.6.1 (4)항은 관측 최대 방식을 쓰고, 빈도에 따른 강우조건 변화의 영향은 크지 않다고 봅니다. 이 표는 크기를 가늠하는 참고용입니다.',
+    `출처: ${R.source}`].filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('');
+}
+function caption(){const {r,imax,vmax,date,span,i0,i1}=st.res;
+  return `자료: 기상청 지상(종관, ASOS) 일자료, 공공데이터포털(공공누리 제1유형). 지점 ${r.id} ${r.name}, 조회 기간 ${date(i0)}~${date(i1)}(약 ${Math.round(span)}년). 과거 관측 최대 일강수량 ${f1(vmax)} mm(${date(imax)})를 30일 창의 ${st.pos}일째에 배치.`+(st.meta.synthetic?' [가상 자료]':'')}
+function save(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2e3);
+  $('#msg').textContent=`${name} 받기를 시도했습니다. 미리보기 화면에서는 내려받기가 막혀 있을 수 있습니다.`}
+function svgText(){const svg=$('#f1 svg').cloneNode(true);const cs=getComputedStyle(document.documentElement);
+  let t=svg.outerHTML.replace(/var\(--([a-z0-9]+)\)/g,(m,k)=>cs.getPropertyValue('--'+k).trim()||'#888');
+  const W=+svg.getAttribute('viewBox').split(' ')[2],H=+svg.getAttribute('viewBox').split(' ')[3];
+  t=t.replace(/<svg ([^>]*)viewBox="0 0 [\d.]+ [\d.]+"/,`<svg $1viewBox="0 0 ${W} ${H+40}" width="${W}" height="${H+40}"`)
+     .replace('</svg>',`<style>text{font:13px sans-serif}</style><rect x="0" y="${H}" width="${W}" height="40" fill="#fff"/><text x="8" y="${H+24}" style="fill:#333;stroke:none">${esc(caption()).slice(0,400)}</text></svg>`)
+     .replace(/light-dark\(([^,]+),[^)]+\)/g,'$1');
+  return {t,W,H:H+40}}
+$('#dsvg').onclick=()=>save(`rain_${st.res.r.id}_${st.pos}.svg`,new Blob([svgText().t],{type:'image/svg+xml'}));
+$('#dpng').onclick=()=>{const {t,W,H}=svgText();const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.scale(2,2);g.drawImage(img,0,0);c.toBlob(b=>save(`rain_${st.res.r.id}_${st.pos}.png`,b))};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t)};
+$('#dcsv').onclick=()=>{const c=st.cos;const head=['일차','날짜','mm/day','m/s'].concat(c!=null?['q_cos_m/s']:[]);
+  const lines=[head.join(',')].concat(st.rows.map(x=>{const ms=x.v==null?'':(x.v/1000/86400);return [x.j,x.date,x.v==null?'':x.v,ms===''?'':ms.toExponential(4)].concat(c!=null?[ms===''?'':(ms*c).toExponential(4)]:[]).join(',')}));
+  lines.push('','"'+caption().replace(/"/g,'""')+'"');
+  save(`rain_${st.res.r.id}_${st.pos}.csv`,new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}))};
+$('#pkg').onclick=()=>{$('#pkgmsg').hidden=false;
+  gc('report-package-interest','보고서 패키지 출시 알림 클릭',true)};
+$('#dcap').onclick=async()=>{try{await navigator.clipboard.writeText(caption());$('#msg').textContent='출처 문구를 복사했습니다.'}catch(e){$('#msg').textContent=caption()}};
+
+$('#q').addEventListener('input',e=>{fillStations(e.target.value);load()});
+$('#stn').addEventListener('change',load);
+['#yrs','#endd'].forEach(s=>$(s).addEventListener('change',calc));
+['#th','#tail'].forEach(s=>$(s).addEventListener('input',()=>{conv();draw1()}));
+$('#pos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pos=+b.dataset.p;
+  document.querySelectorAll('#pos button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('#rain').innerHTML=[150,180,210,240,270,300,330].map(x=>{const y=210-(x-120)*140/240-8;return `<path d="M${x},50 V${y}" stroke="var(--s1)" stroke-width="2"/><path d="M${x-4},${y-7} L${x},${y} L${x+4},${y-7}" fill="none" stroke="var(--s1)" stroke-width="2"/>`}).join('');
+const ro=new ResizeObserver(()=>{if(st.res){draw1();draw2()}});ro.observe($('#f1'));ro.observe($('#f2'));
+boot().catch(e=>{$('#warn').hidden=false;$('#warn').textContent='불러오기 오류: '+e.message});
+}
+</script>

@@ -1,0 +1,62 @@
+name: 강우자료 갱신과 배포
+
+on:
+  schedule:
+    - cron: "30 3 * * *"   # 매일 12:30 (한국시간). 전일 자료는 11시 이후 조회 가능
+  workflow_dispatch: {}      # Actions 화면의 Run workflow 버튼
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: rain-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 인증키 확인 (1건 호출)
+        env:
+          ASOS_SERVICE_KEY: ${{ secrets.ASOS_SERVICE_KEY }}
+        run: python3 scripts/fetch_asos.py --check
+
+      - name: 일강수량 받기 (새로 생긴 날짜만)
+        env:
+          ASOS_SERVICE_KEY: ${{ secrets.ASOS_SERVICE_KEY }}
+        run: python3 scripts/fetch_asos.py --max-calls 8000
+
+      - name: 받은 자료 저장
+        run: |
+          git config user.name "rain-bot"
+          git config user.email "rain-bot@users.noreply.github.com"
+          git add site/data
+          git diff --cached --quiet || git commit -m "강우자료 갱신 $(date -u +%F)"
+          git push
+
+      - name: 사이트 묶기
+        run: |
+          mkdir -p _site
+          { printf '<!doctype html>\n<html lang="ko"><head><meta charset="utf-8">\n'; cat site/index.html; } > _site/index.html
+          cp -r site/data _site/data
+          cp -r site/data-sample _site/data-sample
+          [ -d site/data-ref ] && cp -r site/data-ref _site/data-ref || true
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
