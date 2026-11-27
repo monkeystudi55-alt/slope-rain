@@ -257,7 +257,7 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
   </section>
 
   <section class="sec card" id="kdssec" hidden>
-    <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><h2 style="margin:0">확률강우 조건 (KDS 11 70 05)</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><h2 style="margin:0">대안 조건: 확률강우 (KDS 11 70 05)</h2>
       <div class="row" style="margin:0"><button class="btn pri" id="kctab" type="button">표 복사</button><button class="btn pri" id="kcimg" type="button">그래프 복사</button></div></div>
     <p class="cap">국가건설기준 KDS 11 70 05 표 4.3-3은 깎기비탈면 우기 조건에서 강우의 침투를 고려한 해석(기준안전율 1.3)을 할 때 "설계계획빈도에 따른 해당지역의 강우강도, 강우지속시간 등을 고려"하도록 합니다(쌓기 표 4.3-1, 4.3-2도 같은 취지). 빈도를 몇 년으로 할지는 정하지 않았고, KDS 11 70 25(2025) 1.6.1은 비탈면 배수시설 설계계획빈도를 평지 10년, 산지 20년으로 두면서 "강우침투 해석 시 고려된 설계강우빈도와 상호 연계"하도록 합니다. 위의 관측 최대 30일(도로설계요령)과 함께 두 조건을 비교해 보세요.</p>
     <div class="ctrl" style="margin-top:6px">
@@ -574,7 +574,7 @@ function draw6(k,u){const box=$('#f6');const Wd=box.clientWidth,H=box.clientHeig
   const r0=k.rows.findIndex(x=>x.kind==='rain');const lx=L+r0*bw+bw*.12,lw=(Wd<520?7:7.5)*(String(k.P.toFixed(1)).length+28);s+=`<text x="${lx+lw>Wd-R?Wd-R:lx}" y="${y(k.P/k.nd*u.rk)-8}" text-anchor="${lx+lw>Wd-R?'end':'start'}" style="fill:var(--ink)">${k.T}년 ${k.D}시간 ${k.P.toFixed(1)} mm → ${fv(k.P/k.nd*u.rk,u)} ${u.r}</text>`;
   s+=`<line x1="${L}" x2="${Wd-R}" y1="${H-B}" y2="${H-B}" stroke="var(--axis)"/><text x="${(L+Wd-R)/2}" y="${H-6}" text-anchor="middle">Day</text></svg>`;box.innerHTML=s}
 function kBasis(k,u,cs,th){const c=k.c,q=k.P/k.nd;const out=[];
-  out.push(`「KDS 11 70 05 쌓기·깎기」 표 4.3-3은 깎기비탈면의 우기 조건에서 강우의 침투를 고려한 안정해석을 실시하는 경우 설계계획빈도에 따른 해당 지역의 강우강도와 강우지속시간 등을 고려하도록 하고 있으며, 이때 기준안전율은 1.3이다. 이에 따라 설계계획빈도를 ${k.T}년으로 정하고, ${c.cur.name} 관측소의 ${k.T}년 빈도 ${k.D}시간 확률강우량 ${k.P.toFixed(1)} mm(WAMIS, 지역빈도해석)를 강우조건으로 적용하였다.`);
+  out.push(`「KDS 11 70 05 쌓기·깎기」 표 4.3-3은 깎기비탈면의 우기 조건에서 강우의 침투를 고려한 안정해석을 실시하는 경우 설계계획빈도에 따른 해당 지역의 강우강도와 강우지속시간 등을 고려하도록 하고 있으며, 이때 기준안전율은 1.3이다. 기준에 설계계획빈도를 정한 규정이 없어 ${k.T===100?'「건설공사 비탈면 설계기준 및 해설서」(2011) 예제를 참고하여 ':''}설계자 판단으로 ${k.T}년을 적용하고, ${c.cur.name} 관측소의 ${k.T}년 빈도 ${k.D}시간 확률강우량 ${k.P.toFixed(1)} mm(WAMIS, 지역빈도해석)를 강우조건으로 적용하였다.`);
   out.push(`강우는 ${k.D}시간 동안 균등하게 내리는 것으로 보아 강우강도 ${(k.P/k.D).toFixed(2)} mm/h(${f1(q)} mm/day)를 ${k.nd}일간 적용하였다.`+(k.pre?` 강우 전 ${k.pre}일의 무강우 기간을 두었다.`:'')+(k.post?` 강우 종료 후 ${k.post}일의 무강우 기간을 이어 붙여 지하수위의 지연 상승과 소산 과정을 확인하였다.`:'')+` 비탈면 배수시설의 설계계획빈도(KDS 11 70 25, 평지부 10년·산지부 20년)와의 연계를 고려하였다.`);
   out.push(`해석 프로그램에는 단면 모델의 길이 단위에 맞춰 강우강도를 ${u.r}로 환산하고(${fv(q*u.rk,u)} ${u.r}), 각 날의 끝 시각(${u.t}) 대 강우강도의 함수로 입력하였다.`+(cs!=null?` 비탈면 경사(θ = ${th}°)를 고려하여 cosθ(= ${cs.toFixed(3)})를 곱한 ${fv(q*u.rk*cs,u)} ${u.r}를 비탈면 면유량으로 적용하였다.`:''));
   if(st.res){const r=retOf(st.res.vmax,c.P,c.ts);out.push(`참고로 같은 지역의 과거 50년 관측 최대 일강수량은 ${f1(st.res.vmax)} mm(${st.res.date(st.res.imax)}, ${st.res.r.name})로 24시간 확률강우량 기준 ${retTxt(r)}에 해당한다. 도로설계요령(2020)의 관측 최대 30일 조건과 함께 해석하여 더 불리한 조건을 설계에 반영한다.`)}
