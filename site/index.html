@@ -65,6 +65,8 @@ tr.on td{font-weight:700}
 .actions .grp{display:flex;flex-wrap:wrap;gap:8px}
 .actions .opts{display:flex;flex-wrap:wrap;gap:8px 14px;margin-left:auto}
 .actions .opts label{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:center}
+
+.actions .opts select{font:16px "Noto Sans KR",sans-serif;padding:7px 8px;border:1px solid #cfd4dc;border-radius:8px;background:#fff;color:var(--ink);min-height:40px}
 .actions .opts input{font:16px "Noto Sans KR",sans-serif;width:5.2em;padding:7px 8px;border:1px solid #cfd4dc;border-radius:8px;background:#fff;color:var(--ink)}
 #msg{margin:0;width:100%;font-size:14px;color:var(--accent)}
 #msg:empty{display:none}
@@ -76,7 +78,8 @@ tr.on td{font-weight:700}
  .actions .grp:nth-child(2) .btn{font-size:13px;gap:4px}
  .actions .opts{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
  .actions .opts label{flex-direction:column;align-items:stretch;gap:4px;font-size:13px}
- .actions .opts input{width:100%}
+ .actions .opts input,.actions .opts select{width:100%}
+ .actions .opts label:first-child{grid-column:1/-1}
  .ctrl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
  .ctrl label:first-child,.ctrl label:nth-child(2),.ctrl label:last-child{grid-column:1/-1}
  #q,#stn{width:100%}.num{width:100%}
@@ -127,12 +130,18 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
       <button class="btn" id="dcap">출처 복사</button>
     </div>
     <div class="opts">
+      <label>단위 (시간 · 강우강도)<select id="unit">
+        <option value="d_mday">day · m/day (추천)</option>
+        <option value="h_mhr">hour · m/hr</option>
+        <option value="s_ms">sec · m/s</option>
+        <option value="d_mmday">day · mm/day</option>
+      </select></label>
       <label>경사각 θ (°)<input id="th" type="number" min="0" max="80" step="0.1" placeholder="예: 33.7"></label>
       <label>뒤 무강우 (일)<input id="tail" type="number" min="0" max="60" value="0"></label>
     </div>
     <p id="msg" aria-live="polite"></p>
   </div>
-  <p class="cap" style="margin-top:8px">표 복사는 엑셀에 바로 붙여 넣는 형식(Day, 날짜, mm/day, m/s, 경사각을 넣으면 q·cosθ)이고, 그래프 복사는 출처 문구가 붙은 PNG 이미지입니다.</p>
+  <p class="cap" style="margin-top:8px">표 복사와 CSV는 고른 단위로 환산해 [시간, 강우강도, (경사각을 넣으면) 강우강도·cosθ, 날짜, 원자료 mm/day] 순서로 내보냅니다. 앞의 두 열을 해석 프로그램의 강우 함수에 그대로 붙여 넣으면 됩니다. 시간은 각 날의 끝 시각(Day 1 = 1 day = 24 hr = 86400 s)입니다. 그래프 복사는 출처 문구가 붙은 PNG 이미지입니다.</p>
 
   <div class="main">
     <section class="card">
@@ -231,6 +240,10 @@ const toD=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
 const iso=t=>new Date(t).toISOString().slice(0,10);
 const f1=v=>v==null?'–':v.toFixed(1);
 const POS=[1,15,30];
+const UNITS={d_mday:{t:'day',tk:1,r:'m/day',rk:1/1000},h_mhr:{t:'hr',tk:24,r:'m/hr',rk:1/1000/24},s_ms:{t:'sec',tk:86400,r:'m/s',rk:1/1000/86400},d_mmday:{t:'day',tk:1,r:'mm/day',rk:1}};
+const U=()=>UNITS[$('#unit').value]||UNITS.d_mday;
+const fv=(v,u)=>v===0?'0':u.r==='m/s'?v.toExponential(4):String(Number(v.toPrecision(6)));
+const ft=t=>t===0?'0':Math.abs(t)<1e-3?Number(t.toPrecision(3)).toExponential():String(Number(t.toPrecision(3)));
 const COL={1:'var(--s1)',15:'var(--s2)',30:'var(--s3)'};
 const st={base:'data',meta:null,rec:null,pos:15,cache:{}};
 
@@ -319,10 +332,10 @@ function series(){
   return out;
 }
 function conv(){
-  const th=parseFloat($('#th').value),c=isNaN(th)?null:Math.cos(th*Math.PI/180);
+  const th=parseFloat($('#th').value),c=isNaN(th)?null:Math.cos(th*Math.PI/180),u=U();
   const rows=series();
-  $('#tc').innerHTML=`<tr><th>Day</th><th>날짜</th><th>mm/day</th><th>m/s</th>${c!=null?'<th>q·cosθ (m/s)</th>':''}</tr>`+rows.map(x=>{const ms=x.v==null?null:x.v/1000/86400;
-    return `<tr class="${x.i===st.res.imax?'on':''}"><td>${x.j}${x.tail?' (무강우)':''}</td><td>${x.date}</td><td>${f1(x.v)}</td><td>${ms==null?'–':ms?ms.toExponential(3):'0'}</td>${c!=null?`<td>${ms==null?'–':ms?(ms*c).toExponential(3):'0'}</td>`:''}</tr>`}).join('');
+  $('#tc').innerHTML=`<tr><th>Day</th><th>시간 (${u.t})</th><th>날짜</th><th>mm/day</th>${u.r!=='mm/day'?`<th>${u.r}</th>`:''}${c!=null?`<th>×cosθ (${u.r})</th>`:''}</tr>`+rows.map(x=>{const q=x.v==null?null:x.v*u.rk;
+    return `<tr class="${x.i===st.res.imax?'on':''}"><td>${x.j}${x.tail?' (무강우)':''}</td><td>${x.j*u.tk}</td><td>${x.date}</td><td>${f1(x.v)}</td>${u.r!=='mm/day'?`<td>${q==null?'–':fv(q,u)}</td>`:''}${c!=null?`<td>${q==null?'–':fv(q*c,u)}</td>`:''}</tr>`}).join('');
   st.rows=rows;st.cos=c;
 }
 
@@ -331,25 +344,25 @@ function ticks(mx){return [0,.25,.5,.75,1].map(k=>k*mx)}
 
 function draw1(){
   const box=$('#f1');const Wd=box.clientWidth,H=box.clientHeight;if(!Wd)return;
-  const rows=series(),n=rows.length,L=48,R=12,T=24,B=40;
-  const vals=rows.map(x=>x.v||0),mx=niceMax(Math.max(...vals));
+  const u=U(),rows=series(),n=rows.length,L=u.r==='m/s'?60:52,R=12,T=24,B=40;
+  const vals=rows.map(x=>(x.v||0)*u.rk),mx=niceMax(Math.max(...vals));
   const bw=(Wd-L-R)/n,y=v=>T+(H-T-B)*(1-v/mx);
   let s=`<svg viewBox="0 0 ${Wd} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="일강수량 막대그래프">`;
-  s+=ticks(mx).map(t=>`<line x1="${L}" x2="${Wd-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${t%1?t.toFixed(1):t}</text>`).join('');
-  s+=`<text x="${L}" y="14" text-anchor="start">mm/day</text>`;
+  s+=ticks(mx).map(t=>`<line x1="${L}" x2="${Wd-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${ft(t)}</text>`).join('');
+  s+=`<text x="${L}" y="14" text-anchor="start">${u.r}</text>`;
   const step=Wd<520?(n>35?10:5):(n>32?5:1);const jm=rows.findIndex(x=>x.i===st.res.imax)+1;
   rows.forEach((x,k)=>{const X=L+k*bw+Math.max(1,bw*.12),w=Math.max(1,bw*.76),isMax=x.i===st.res.imax;
-    if(x.v>0){const h=Math.max(1,H-B-y(x.v));s+=`<path d="M${X},${H-B}v${-h+Math.min(3,w/2)}q0,${-Math.min(3,w/2)} ${Math.min(3,w/2)},${-Math.min(3,w/2)}h${w-2*Math.min(3,w/2)}q${Math.min(3,w/2)},0 ${Math.min(3,w/2)},${Math.min(3,w/2)}v${h-Math.min(3,w/2)}z" fill="${isMax?'var(--s2)':x.tail?'var(--axis)':'var(--s1)'}"/>`}
+    if(x.v>0){const h=Math.max(1,H-B-y(x.v*u.rk));s+=`<path d="M${X},${H-B}v${-h+Math.min(3,w/2)}q0,${-Math.min(3,w/2)} ${Math.min(3,w/2)},${-Math.min(3,w/2)}h${w-2*Math.min(3,w/2)}q${Math.min(3,w/2)},0 ${Math.min(3,w/2)},${Math.min(3,w/2)}v${h-Math.min(3,w/2)}z" fill="${isMax?'var(--s2)':x.tail?'var(--axis)':'var(--s1)'}"/>`}
     if(x.v==null)s+=`<text x="${X+w/2}" y="${H-B-4}" text-anchor="middle">×</text>`;
     s+=`<rect x="${L+k*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent" data-k="${k}"/>`;
     if(((x.j-1)%step===0&&Math.abs(x.j-jm)>=(Wd<520?3:2))||isMax)s+=`<text x="${X+w/2}" y="${H-B+16}" text-anchor="middle">${x.j}</text>`;
-    if(isMax)s+=`<text x="${X+w/2}" y="${y(x.v)-6}" text-anchor="${k<3?'start':k>n-4?'end':'middle'}" style="fill:var(--ink)">최대 ${f1(x.v)} mm · ${x.date}</text>`;
+    if(isMax)s+=`<text x="${X+w/2}" y="${y(x.v*u.rk)-6}" text-anchor="${k<3?'start':k>n-4?'end':'middle'}" style="fill:var(--ink)">최대 ${u.r==='mm/day'?f1(x.v)+' mm':fv(x.v*u.rk,u)+' '+u.r} · ${x.date}</text>`;
   });
   s+=`<line x1="${L}" x2="${Wd-R}" y1="${H-B}" y2="${H-B}" stroke="var(--axis)"/><text x="${(L+Wd-R)/2}" y="${H-6}" text-anchor="middle">Day (Day 1 = ${rows[0].date})</text></svg>`;
   box.innerHTML=s+'<div class="tip" hidden></div>';
   const tip=box.querySelector('.tip');
   box.querySelector('svg').addEventListener('pointermove',ev=>{const k=ev.target.dataset&&ev.target.dataset.k;if(k==null){tip.hidden=true;return}const x=rows[+k];
-    tip.textContent=`Day ${x.j} · ${x.date} · ${x.v==null?'결측':f1(x.v)+' mm'}`;tip.hidden=false;const rc=box.getBoundingClientRect();tip.style.left=Math.min(Math.max(ev.clientX-rc.left,70),rc.width-70)+'px';tip.style.top=(ev.clientY-rc.top)+'px'});
+    tip.textContent=`Day ${x.j} · ${x.date} · ${x.v==null?'결측':f1(x.v)+' mm'+(u.r==='mm/day'?'':' = '+fv(x.v*u.rk,u)+' '+u.r)}`;tip.hidden=false;const rc=box.getBoundingClientRect();tip.style.left=Math.min(Math.max(ev.clientX-rc.left,70),rc.width-70)+'px';tip.style.top=(ev.clientY-rc.top)+'px'});
   box.querySelector('svg').addEventListener('pointerleave',()=>tip.hidden=true);
 }
 
@@ -395,7 +408,7 @@ function refRender(){
     `출처: ${R.source}`].filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('');
 }
 function caption(){const {r,imax,vmax,date,span,i0,i1}=st.res;
-  return `자료: 기상청 지상(종관, ASOS) 일자료, 공공데이터포털(공공누리 제1유형). 지점 ${r.id} ${r.name}, 조회 기간 ${date(i0)}~${date(i1)}(약 ${Math.round(span)}년). 과거 관측 최대 일강수량 ${f1(vmax)} mm(${date(imax)})를 30일 창의 Day ${st.pos}에 배치.`+(st.meta.synthetic?' [가상 자료]':'')}
+  return `자료: 기상청 지상(종관, ASOS) 일자료, 공공데이터포털(공공누리 제1유형). 지점 ${r.id} ${r.name}, 조회 기간 ${date(i0)}~${date(i1)}(약 ${Math.round(span)}년). 과거 관측 최대 일강수량 ${f1(vmax)} mm(${date(imax)})를 30일 창의 Day ${st.pos}에 배치. 단위 ${U().t} · ${U().r}.`+(st.meta.synthetic?' [가상 자료]':'')}
 function save(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2e3);
   flash(`${name} 파일을 내려받았습니다.`)}
 function svgText(){const svg=$('#f1 svg').cloneNode(true);const cs=getComputedStyle(document.documentElement);
@@ -408,8 +421,8 @@ function svgText(){const svg=$('#f1 svg').cloneNode(true);const cs=getComputedSt
 $('#dsvg').onclick=()=>save(`rain_${st.res.r.id}_${st.pos}.svg`,new Blob([svgText().t],{type:'image/svg+xml'}));
 function pngBlob(){return new Promise((res,rej)=>{const {t,W,H}=svgText();const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.scale(2,2);g.drawImage(img,0,0);c.toBlob(b=>b?res(b):rej(new Error('png')),'image/png')};img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t)})}
 $('#dpng').onclick=()=>pngBlob().then(b=>save(`rain_${st.res.r.id}_${st.pos}.png`,b));
-function tableRows(){const c=st.cos;const head=['Day','날짜','mm/day','m/s'].concat(c!=null?['q·cosθ (m/s)']:[]);
-  return [head].concat(st.rows.map(x=>{const ms=x.v==null?'':(x.v/1000/86400);return [x.j+(x.tail?' (무강우)':''),x.date,x.v==null?'':x.v,ms===''?'':ms.toExponential(4)].concat(c!=null?[ms===''?'':(ms*c).toExponential(4)]:[])}))}
+function tableRows(){const c=st.cos,u=U();const head=[`time (${u.t})`,`rain (${u.r})`].concat(c!=null?[`rain×cosθ (${u.r})`]:[],['날짜','원자료 (mm/day)','Day']);
+  return [head].concat(st.rows.map(x=>{const q=x.v==null?'':x.v*u.rk;return [x.j*u.tk,q===''?'':fv(q,u)].concat(c!=null?[q===''?'':fv(q*c,u)]:[],[x.date,x.v==null?'':x.v,x.j+(x.tail?' (무강우)':'')])}))}
 function flash(t){const m=$('#msg');m.textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>m.textContent='',4000)}
 $('#ctab').onclick=async()=>{const rows=tableRows();const tsv=rows.map(r=>r.join('\t')).join('\n')+'\n\n'+caption();
   const html='<table>'+rows.map((r,k)=>'<tr>'+r.map(v=>k?`<td>${esc(v)}</td>`:`<th>${esc(v)}</th>`).join('')+'</tr>').join('')+'</table><p>'+esc(caption())+'</p>';
@@ -421,7 +434,7 @@ $('#cimg').onclick=async()=>{try{if(!(window.ClipboardItem&&navigator.clipboard.
   catch(e){flash('이 브라우저에서는 이미지 복사가 막혀 있어 PNG를 내려받습니다.');$('#dpng').click()}};
 $('#dcsv').onclick=()=>{const lines=tableRows().map(r=>r.join(','));
   lines.push('','"'+caption().replace(/"/g,'""')+'"');
-  save(`rain_${st.res.r.id}_${st.pos}.csv`,new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}))};
+  save(`rain_${st.res.r.id}_D${st.pos}_${U().r.replace("/","")}.csv`,new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}))};
 $('#pkg').onclick=()=>{$('#pkgmsg').hidden=false;
   gc('report-package-interest','보고서 패키지 출시 알림 클릭',true)};
 $('#dcap').onclick=async()=>{try{await navigator.clipboard.writeText(caption());flash('출처 문구를 복사했습니다.')}catch(e){$('#msg').textContent=caption()}};
@@ -430,6 +443,8 @@ $('#q').addEventListener('input',e=>{fillStations(e.target.value);load()});
 $('#stn').addEventListener('change',load);
 ['#yrs','#endd'].forEach(s=>$(s).addEventListener('change',calc));
 ['#th','#tail'].forEach(s=>$(s).addEventListener('input',()=>{conv();draw1()}));
+try{const sv=localStorage.getItem('rainUnit');if(sv&&UNITS[sv])$('#unit').value=sv}catch(e){}
+$('#unit').addEventListener('change',()=>{try{localStorage.setItem('rainUnit',$('#unit').value)}catch(e){}conv();draw1()});
 $('#pos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pos=+b.dataset.p;
   document.querySelectorAll('#pos button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('#rain').innerHTML=[150,180,210,240,270,300,330].map(x=>{const y=210-(x-120)*140/240-8;return `<path d="M${x},50 V${y}" stroke="var(--s1)" stroke-width="2"/><path d="M${x-4},${y-7} L${x},${y} L${x+4},${y-7}" fill="none" stroke="var(--s1)" stroke-width="2"/>`}).join('');
