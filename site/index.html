@@ -141,7 +141,7 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
     </div>
     <p id="msg" aria-live="polite"></p>
   </div>
-  <p class="cap" style="margin-top:8px">표 복사와 CSV는 고른 단위로 환산해 [시간, 강우강도, (경사각을 넣으면) 강우강도·cosθ, 날짜, 원자료 mm/day] 순서로 내보냅니다. 앞의 두 열을 해석 프로그램의 강우 함수에 그대로 붙여 넣으면 됩니다. 시간은 각 날의 끝 시각(Day 1 = 1 day = 24 hr = 86400 s)입니다. 그래프 복사는 선택한 한 가지 배치(위 최대일 위치)의 막대그래프를 제목·출처와 함께 PNG로 복사합니다. 세 배치를 겹친 비교 그래프는 아래 비교 카드에서 따로 복사할 수 있습니다.</p>
+  <p class="cap" style="margin-top:8px">표 복사와 CSV는 고른 단위로 환산해 [시간, 강우강도, (경사각을 넣으면) 강우강도·cosθ, 날짜, 원자료 mm/day] 순서로 내보냅니다. 앞의 두 열을 해석 프로그램의 강우 함수에 그대로 붙여 넣으면 됩니다. 시간은 각 날의 끝 시각(Day 1 = 1 day = 24 hr = 86400 s)입니다. 그래프 복사는 선택한 한 가지 배치(위 최대일 위치)의 일강수량 막대와 그 배치의 누적 강우 곡선을 위아래로 묶어 제목·출처와 함께 PNG로 복사합니다. 세 배치를 겹친 비교 그래프는 아래 비교 카드에서 따로 복사할 수 있습니다.</p>
 
   <div class="main">
     <section class="card">
@@ -161,7 +161,7 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
 
   <section class="sec card">
     <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><h2 id="t2" style="margin:0">세 배치의 누적 강우 (비교용)</h2><button class="btn" id="ccmp">비교 그래프 복사</button></div>
-    <p class="cap">가로축은 Day(30일 중 몇째 날), 세로축은 누적 강우량(mm)입니다.</p>
+    <p class="cap">가로축은 Day(30일 중 몇째 날), 세로축은 누적 강우량(mm)입니다. 굵은 선이 지금 고른 배치입니다. 최대일 전에 얼마나 쌓였는지(선행강우)와 끝날 때의 합계를 함께 비교해 배치를 고르세요.</p>
     <div class="fig sm" id="f2"></div>
   </section>
 
@@ -412,23 +412,36 @@ function caption(){const {r,imax,vmax,date,span,i0,i1}=st.res;
   return `자료: 기상청 지상(종관, ASOS) 일자료, 공공데이터포털(공공누리 제1유형). 지점 ${r.id} ${r.name}, 조회 기간 ${date(i0)}~${date(i1)}(약 ${Math.round(span)}년). 과거 관측 최대 일강수량 ${f1(vmax)} mm(${date(imax)})를 30일 창의 Day ${st.pos}에 배치. 단위 ${U().t} · ${U().r}.`+(st.meta.synthetic?' [가상 자료]':'')}
 function save(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2e3);
   flash(`${name} 파일을 내려받았습니다.`)}
-function svgText(sel,title,cap){const svg=$(sel+' svg').cloneNode(true);const cs=getComputedStyle(document.documentElement);
+function svgText(sel,title,cap,extra){const svg=$(sel+' svg').cloneNode(true);const cs=getComputedStyle(document.documentElement);
   let inner=svg.innerHTML.replace(/var\(--([a-z0-9]+)\)/g,(m,k)=>cs.getPropertyValue('--'+k).trim()||'#888');
-  const W=+svg.getAttribute('viewBox').split(' ')[2],H=+svg.getAttribute('viewBox').split(' ')[3];
+  const W=+svg.getAttribute('viewBox').split(' ')[2];let H=+svg.getAttribute('viewBox').split(' ')[3];
+  if(extra){const ex=extra(W);inner+=`<g transform="translate(0,${H+10})">${ex.inner.replace(/var\(--([a-z0-9]+)\)/g,(m,k)=>cs.getPropertyValue('--'+k).trim()||'#888')}</g>`;H+=10+ex.H}
   const per=Math.max(30,Math.floor((W-16)/10.5)),lines=[];let rest=cap;while(rest.length){let k=Math.min(per,rest.length);if(k<rest.length){const sp=rest.lastIndexOf(' ',k);if(sp>per*.6)k=sp}lines.push(rest.slice(0,k).trim());rest=rest.slice(k)}
   const TOP=34,BOT=14+lines.length*17,TH=TOP+H+BOT;
   const t=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${TH}" width="${W}" height="${TH}"><style>text{font-family:'Noto Sans KR',sans-serif;font-size:13px;fill:#424b5a}</style><rect width="${W}" height="${TH}" fill="#fff"/>`+
     `<text x="8" y="22" style="font-size:15px;font-weight:700;fill:#111827">${esc(title)}</text><g transform="translate(0,${TOP})">${inner}</g>`+
     lines.map((l,k)=>`<text x="8" y="${TOP+H+18+k*17}" style="font-size:12px;fill:#424b5a">${esc(l)}</text>`).join('')+`</svg>`;
   return {t,W,H:TH}}
+function cumPanel(W){const H=230,u=U(),lu=u.r.split('/')[0],k=u.r==='mm/day'?1:u.r==='m/day'?1/1000:u.r==='m/hr'?1/1000:1/1000;
+  const rows=series(),L=u.r==='m/s'?60:52,R=16,T=26,B=36,n=rows.length;let c=0;const cum=rows.map(x=>c+=(x.v||0)*k);
+  const mx=niceMax(cum[n-1]||0),X=j=>L+(W-L-R)*(j/(n-1||1)),Y=v=>T+(H-T-B)*(1-v/mx),im=rows.findIndex(x=>x.i===st.res.imax);
+  let s=`<text x="8" y="14" style="font-weight:600;fill:#111827">누적 강우 (${lu})</text>`;
+  s+=ticks(mx).map(t=>`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(t)+4}" text-anchor="end">${ft(t)}</text>`).join('');
+  s+=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--axis)"/>`;
+  rows.forEach((x,j)=>{if(j===0||(x.j%5===0))s+=`<text x="${X(j)}" y="${H-B+16}" text-anchor="middle">${x.j}</text>`});
+  s+=`<polyline fill="none" stroke="var(--s2)" stroke-width="2.5" stroke-linejoin="round" points="${cum.map((v,j)=>X(j)+','+Y(v)).join(' ')}"/>`;
+  if(im>=0)s+=`<circle cx="${X(im)}" cy="${Y(cum[im])}" r="4.5" fill="var(--s2)" stroke="#fff" stroke-width="2"/>`;
+  s+=`<text x="${X(n-1)}" y="${Y(cum[n-1])-8}" text-anchor="end" style="fill:#111827">${ft(cum[n-1])} ${lu}</text>`;
+  s+=`<text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">Day · 점은 최대일</text>`;
+  return {inner:s,H}}
 function caseTitle(){const {r}=st.res,u=U();return `${r.id} ${r.name} · 30일 일강수량 (최대일 Day ${st.pos}) · ${u.r}`}
 function cmpTitle(){const {r}=st.res;return `${r.id} ${r.name} · 최대일 위치별 30일 누적 강우 비교 (mm)`}
 function cmpCaption(){const {r,imax,vmax,date,span,i0,i1}=st.res;return `자료: 기상청 지상(종관, ASOS) 일자료, 공공데이터포털(공공누리 제1유형). 지점 ${r.id} ${r.name}, 조회 기간 ${date(i0)}~${date(i1)}(약 ${Math.round(span)}년). 관측 최대 일강수량 ${f1(vmax)} mm(${date(imax)})를 30일 창의 Day 1, 15, 30에 둔 세 경우의 누적 강우.`+(st.meta.synthetic?' [가상 자료]':'')}
-$('#dsvg').onclick=()=>save(`rain_${st.res.r.id}_${st.pos}.svg`,new Blob([svgText('#f1',caseTitle(),caption()).t],{type:'image/svg+xml'}));
-function pngBlob(sel='#f1',title=caseTitle(),cap=caption()){return new Promise((res,rej)=>{const {t,W,H}=svgText(sel,title,cap);const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.scale(2,2);g.drawImage(img,0,0);c.toBlob(b=>b?res(b):rej(new Error('png')),'image/png')};img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t)})}
+$('#dsvg').onclick=()=>save(`rain_${st.res.r.id}_${st.pos}.svg`,new Blob([svgText('#f1',caseTitle(),caption(),cumPanel).t],{type:'image/svg+xml'}));
+function pngBlob(sel='#f1',title=caseTitle(),cap=caption(),extra=sel==='#f1'?cumPanel:null){return new Promise((res,rej)=>{const {t,W,H}=svgText(sel,title,cap,extra);const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.scale(2,2);g.drawImage(img,0,0);c.toBlob(b=>b?res(b):rej(new Error('png')),'image/png')};img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t)})}
 $('#dpng').onclick=()=>pngBlob().then(b=>save(`rain_${st.res.r.id}_${st.pos}.png`,b));
-function tableRows(){const c=st.cos,u=U();const head=[`time (${u.t})`,`rain (${u.r})`].concat(c!=null?[`rain×cosθ (${u.r})`]:[],['날짜','원자료 (mm/day)','Day']);
-  return [head].concat(st.rows.map(x=>{const q=x.v==null?'':x.v*u.rk;return [x.j*u.tk,q===''?'':fv(q,u)].concat(c!=null?[q===''?'':fv(q*c,u)]:[],[x.date,x.v==null?'':x.v,x.j+(x.tail?' (무강우)':'')])}))}
+function tableRows(){const c=st.cos,u=U();const head=[`time (${u.t})`,`rain (${u.r})`].concat(c!=null?[`rain×cosθ (${u.r})`]:[],['날짜','원자료 (mm/day)','누적 (mm)','Day']);let cm=0;
+  return [head].concat(st.rows.map(x=>{const q=x.v==null?'':x.v*u.rk;return [x.j*u.tk,q===''?'':fv(q,u)].concat(c!=null?[q===''?'':fv(q*c,u)]:[],[x.date,x.v==null?'':x.v,Number((cm+=x.v||0).toFixed(1)),x.j+(x.tail?' (무강우)':'')])}))}
 function flash(t){const m=$('#msg');m.textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>m.textContent='',4000)}
 $('#ctab').onclick=async()=>{const rows=tableRows();const tsv=rows.map(r=>r.join('\t')).join('\n')+'\n\n'+caption();
   const html='<table>'+rows.map((r,k)=>'<tr>'+r.map(v=>k?`<td>${esc(v)}</td>`:`<th>${esc(v)}</th>`).join('')+'</tr>').join('')+'</table><p>'+esc(caption())+'</p>';
