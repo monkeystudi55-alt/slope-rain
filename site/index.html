@@ -802,18 +802,18 @@ function pngPlain(sel,extra){return new Promise((res,rej)=>{const svg=$(sel+' sv
 async function buildReport(){const {r,W,imax,vmax,date}=st.res,p=st.pos,cw=W[p],u=U(),c=st.cos,th=parseFloat($('#th').value),imgs=[];let body='',fig=0,tab=0;
   const addImg=async(sel,extra,cm,capt)=>{const im=await pngPlain(sel,extra);if(!im)return;imgs.push(im);const n=imgs.length;body+=WIMG('rIdImg'+n,n,im.W,im.H,cm)+WCAP(`그림 ${++fig}. ${capt}`)};
   const paras=basisParas(),isStn=x=>x.startsWith('설계 대상지'),isRef=x=>x.startsWith('참고로 적용한'),isSyn=x=>x.startsWith('[가상');
-  body+=WH('○.○ 깎기부 침투해석 적용 강우강도',1);
-  body+=WH('○.○.1 강우 관측소 선정',2);
+  body+=WH('1. 깎기부 침투해석 적용 강우강도',1);
+  body+=WH('1.1 강우 관측소 선정',2);
   const sp=paras.find(isStn);body+=WP(sp||`침투해석 강우조건에는 기상청 종관기상관측(ASOS) ${r.name} 관측소(지점번호 ${r.id})의 일강수량 자료를 적용하였다.`,{ind:1});
   if(MAP.near&&MAP.near[0]&&MAP.near[0].s.id===r.id){body+=WCAPT(`표 ${++tab}. 대상지 인근 기상청 관측소`);body+=WTBL(['순위','지점번호','관측소','거리 (km)','해발 (m)','관측 시작','실제 자료 (년)'],MAP.near.map((x,i)=>[i+1,x.s.id,x.s.name,x.d.toFixed(1),x.s.alt,x.s.first?x.s.first.slice(0,4):'-',Math.floor(x.s.yrs)]),[800,1100,1300,1200,1200,1300,1500],k=>k===0)}
-  body+=WH('○.○.2 적용 강우',2);
+  body+=WH('1.2 적용 강우',2);
   paras.filter(x=>!isStn(x)&&!isRef(x)&&!isSyn(x)&&!x.startsWith('해석 프로그램에는')).forEach(x=>body+=WP(x,{ind:1}));
   body+=WCAPT(`표 ${++tab}. 최대일 위치별 30일 강우량 (${r.name}, 단위 mm)`);
   body+=WTBL(['배치','30일 기간','최대일 전','최대일','최대일 후','30일 합계'],POS.map(q=>[`Day ${q}${q===p?' (적용)':''}`,`${W[q].d[0].date} ~ ${W[q].d[29].date}`,f1(W[q].bef),f1(vmax),f1(W[q].aft),f1(W[q].tot)]),[1500,2700,1300,1100,1300,1400],k=>POS[k]===p);
   const gt={bar:'일강수량 막대',line:'일강수량 꺾은선',both:'일강수량 막대와 누적 강우'}[GT()];
   await addImg('#f1',extra1(),15,`침투해석 적용 강우 (${r.name} ${r.id}, 최대일 Day ${p}, ${gt}${GT()==='both'?'':', 아래 누적 강우'}, ${u.r})`);
   if($('#rx_cmp').checked)await addImg('#f2',null,15,`최대일 위치별 30일 누적 강우 비교 (${r.name} ${r.id}, mm, 점은 최대일)`);
-  body+=WH('○.○.3 해석 입력값',2);
+  body+=WH('1.3 해석 입력값',2);
   const ip=paras.find(x=>x.startsWith('해석 프로그램에는'));if(ip)body+=WP(ip,{ind:1});
   const rows=series(),half=Math.ceil(rows.length/2),f4=v=>v===0?'0':u.r==='m/s'?v.toExponential(3):String(Number(v.toPrecision(4))),q=x=>x.v==null?'-':f4(x.v*u.rk),qc=x=>x.v==null||c==null?'-':f4(x.v*u.rk*c);
   const one=x=>x?[x.j,x.date,q(x)].concat(c!=null?[qc(x)]:[]):['','',''].concat(c!=null?['']:[]);
@@ -822,8 +822,8 @@ async function buildReport(){const {r,W,imax,vmax,date}=st.res,p=st.pos,cw=W[p],
   body+=WTBL(hd.concat(hd),Array.from({length:half},(_,k)=>one(rows[k]).concat(one(rows[k+half]))),ws.concat(ws),k=>rows[k]&&rows[k].i===imax||rows[k+half]&&rows[k+half].i===imax);
   body+=WP(`주: 시간은 각 날의 끝 시각(Day 1 = 1 ${u.t==='day'?'day':u.t==='hr'?'= 24 hr':'= 86400 s'})이며, 강우강도는 수평면 기준 일강수량을 ${u.r}로 환산한 값이다.${c!=null?' ×cosθ는 비탈면 경사를 고려한 면유량이다.':''}`,{sz:18,color:'424B5A',after:160});
   let sec=4;const rf=paras.find(isRef);
-  if($('#rx_prob').checked&&rf){body+=WH(`○.○.${sec++} 확률강우량과 비교 (참고)`,2);body+=WP(rf,{ind:1});const cc=probCtx();await addImg('#f3',null,15,`관측 최대 일강수량과 재현기간별 24시간 확률강우량 비교 (${cc?cc.cur.name:''}, WAMIS 지역빈도해석)`)}
-  const k=kSeries();if($('#rx_kds').checked&&k){body+=WH(`○.○.${sec++} 대안 조건: 확률강우 (KDS 11 70 05)`,2);const cs=isNaN(th)?null:Math.cos(th*Math.PI/180);kBasis(k,u,cs,th).filter(x=>!isSyn(x)).forEach(x=>body+=WP(x,{ind:1}));await addImg('#f6',null,14,`확률강우 조건 (${k.c.cur.name}, ${k.T}년 빈도 ${k.D}시간 ${k.P.toFixed(1)} mm, ${u.r})`)}
+  if($('#rx_prob').checked&&rf){body+=WH(`1.${sec++} 확률강우량과 비교 (참고)`,2);body+=WP(rf,{ind:1});const cc=probCtx();await addImg('#f3',null,15,`관측 최대 일강수량과 재현기간별 24시간 확률강우량 비교 (${cc?cc.cur.name:''}, WAMIS 지역빈도해석)`)}
+  const k=kSeries();if($('#rx_kds').checked&&k){body+=WH(`1.${sec++} 대안 조건: 확률강우 (KDS 11 70 05)`,2);const cs=isNaN(th)?null:Math.cos(th*Math.PI/180);kBasis(k,u,cs,th).filter(x=>!isSyn(x)).forEach(x=>body+=WP(x,{ind:1}));await addImg('#f6',null,14,`확률강우 조건 (${k.c.cur.name}, ${k.T}년 빈도 ${k.D}시간 ${k.P.toFixed(1)} mm, ${u.r})`)}
   body+=WH('자료 출처',2);
   const src=['한국도로공사, 「도로설계요령」(2020) 제2권 토공 및 배수, 5편 토공, 7.6.1 안전율 (4)항, 158쪽.',`기상청, 지상(종관, ASOS) 일자료 조회서비스, 공공데이터포털(공공누리 제1유형). ${r.name}(${r.id}), ${date(st.res.i0)}~${date(st.res.i1)}.`];
   if(sp)src.push('기상청 기상자료개방포털, 지점정보(관측소 위경도·해발고도).');
@@ -831,7 +831,7 @@ async function buildReport(){const {r,W,imax,vmax,date}=st.res,p=st.pos,cw=W[p],
   if($('#rx_kds').checked&&k)src.push('국토교통부, KDS 11 70 05 쌓기·깎기, 표 4.3-3. KDS 11 70 25 비탈면 배수시설(2025), 1.6.1.');
   src.forEach(x=>body+=WP('· '+x,{sz:18,after:40,jc:'left'}));
   if(st.meta.synthetic)body+=WP('[가상 자료로 만든 예시입니다. 실제 관측값이 아닙니다.]',{sz:18,color:'B45309'});
-  body+=WP(`비탈면 침투해석 강우자료 웹앱에서 ${iso(Date.now())}에 만든 초안입니다. 번호(○.○)와 문구는 과업에 맞게 고쳐 쓰세요.`,{sz:16,color:'9AA1AD',jc:'left'});
+  body+=WP(`비탈면 침투해석 강우자료 웹앱에서 ${iso(Date.now())}에 만든 초안입니다. 번호와 문구는 과업에 맞게 고쳐 쓰세요.`,{sz:16,color:'9AA1AD',jc:'left'});
   const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const files=[{name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
     {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
