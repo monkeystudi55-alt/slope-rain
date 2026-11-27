@@ -68,6 +68,8 @@ tr.on td{font-weight:700}
 .repx .chk{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--ink)}
 .repx .chk label{display:flex;gap:6px;align-items:center}
 .repx .btn{justify-self:start}
+#tplist code,#tplsec code{font-size:13px;background:#eef0f4;padding:1px 5px;border-radius:4px}#tplist td,#tplist th{vertical-align:top;text-align:left}#tplist .tag{font-size:11px;padding:1px 5px;border-radius:4px;background:var(--warnbg);color:var(--warn);white-space:nowrap}
+#svq{display:block}#svq summary{cursor:pointer}
 .basis{background:var(--panel,#f5f6f8);border-radius:10px;padding:14px 16px;margin-top:10px}
 .actions .opts{display:flex;flex-wrap:wrap;gap:8px 14px;margin-left:auto}
 .actions .opts label{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:center}
@@ -79,7 +81,6 @@ tr.on td{font-weight:700}
 @media(max-width:600px){
  .actions{padding:12px}
  .actions .grp{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
- .actions #wrep{grid-column:1/-1}
  .actions .grp:nth-child(2){grid-template-columns:repeat(4,1fr)}
  .actions .grp .btn{justify-content:center;padding:9px 6px}
  .actions .grp:nth-child(2) .btn{font-size:13px;gap:4px}
@@ -173,6 +174,7 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
       <button class="btn pri" id="ctab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>표 복사</button>
       <button class="btn pri" id="cimg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l3-3 3 3 2-2 3 3"/><circle cx="9" cy="9" r="1.5"/></svg>그래프 복사</button>
       <button class="btn pri" id="wrep" title="관측소 선정, 근거 문구, 그림, 입력값 표를 Word(.docx)로 내려받습니다. 넣을 절은 아래 '보고서 근거 문구'에서 고릅니다."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Word 보고서</button>
+      <button class="btn" id="wtpl" title="{관측소}, {그림1} 같은 자리표시자를 넣은 내 Word 양식에 결과를 채웁니다. 파일은 이 브라우저 밖으로 나가지 않습니다."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg>내 양식으로 채우기</button>
     </div>
     <div class="grp">
       <button class="btn" id="dcsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>CSV</button>
@@ -240,6 +242,30 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
       </div>
       <button class="btn pri" id="rxgo" type="button">Word 파일 만들기</button>
     </div>
+    <div class="repx" id="tplsec">
+      <div><b>내 양식으로 채우기 (Word)</b><span class="cap" style="display:block">회사·과업 보고서 양식(.docx)에 <code>{관측소}</code>, <code>{근거문구}</code>, <code>{그림1}</code> 같은 자리표시자를 적어 두고 불러오면, 그 자리만 지금 화면의 결과로 바꾼 새 파일을 내려받습니다. 양식의 글꼴·번호·머리말은 그대로 둡니다. <b>파일은 이 브라우저 안에서만 처리되고 서버로 보내지지 않습니다.</b> 문서 내용을 AI가 읽거나 고쳐 쓰는 기능은 아닙니다.</span></div>
+      <div class="row" style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn pri" id="tplgo" type="button">양식 불러와서 채우기</button><button class="btn" id="tplex" type="button">예시 양식 받기</button></div>
+      <input type="file" id="tplfile" accept=".docx,.dotx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+      <p class="cap" id="tplmsg" aria-live="polite"></p>
+      <details class="cap"><summary>자리표시자 목록과 쓰는 법</summary>
+        <ul class="note"><li>Word에서 원하는 자리에 중괄호와 이름을 그대로 입력합니다. 예: <code>관측소는 {관측소}이며 최대 일강수량은 {최대일강수량} mm이다.</code></li>
+        <li>"문단 단독" 항목(표, 그림, 여러 문단)은 그 자리표시자만 있는 빈 문단에 따로 적어야 합니다. 그 문단이 표·그림·문단으로 바뀝니다. 문장 중간에 쓰면 글자로만 들어갑니다.</li>
+        <li>표와 그림은 지금 화면의 배치·단위·그래프 모양·가로축 그대로 들어갑니다. 목록에 없는 이름은 바꾸지 않고 그대로 둡니다.</li>
+        <li>.docx만 됩니다(.hwp, .doc는 안 됨). 본문과 머리말·꼬리말의 글자 자리표시자를 바꿉니다.</li></ul>
+        <div class="scroll"><table id="tplist"></table></div>
+      </details>
+    </div>
+    <details class="repx" id="svq"><summary><b>다른 보고서 형식이 필요하세요?</b> <span class="cap">(익명 설문, 10초)</span></summary>
+      <p class="cap" style="margin:6px 0 4px">필요한 것을 모두 골라 주세요. 고른 항목의 개수만 익명으로 세고, 파일·이름·연락처 등은 받지 않습니다.</p>
+      <div class="chk">
+        <label><input type="checkbox" value="hwp"> 한글(HWP) 파일</label>
+        <label><input type="checkbox" value="company-form"> 자리표시자 없이 회사 양식 그대로</label>
+        <label><input type="checkbox" value="excel"> 표·그림만 따로 (엑셀 등)</label>
+        <label><input type="checkbox" value="more-sections"> 다른 절 추가 (얕은 파괴, 무한사면 안전율 등)</label>
+        <label><input type="checkbox" value="english"> 영문 보고서</label>
+      </div>
+      <div class="row" style="display:flex;gap:10px;align-items:center;margin-top:8px"><button class="btn" id="svgo" type="button">보내기</button><span class="cap" id="svmsg" aria-live="polite"></span></div>
+    </details>
     <details class="cap"><summary>그림·표 제목 예</summary><ul class="note" id="figcap"></ul></details>
   </section>
 
@@ -849,6 +875,103 @@ async function buildReport(){const {r,W,imax,vmax,date}=st.res,p=st.pos,cw=W[p],
   return zipStore(files)}
 $('#rxgo').onclick=async()=>{const b=$('#rxgo');b.disabled=true;const t=b.textContent;b.textContent='만드는 중…';
   try{const blob=await buildReport();save(`rain_report_${st.res.r.id}_Day${st.pos}.docx`,blob);gc('report-export','보고서 내보내기',true)}catch(e){flash('보고서를 만들지 못했습니다: '+e.message)}finally{b.disabled=false;b.textContent=t}};
+/* ---- 내 양식으로 채우기: 사용자의 .docx 안 {자리표시자}를 앱 결과로 바꾼다. 파일은 브라우저 밖으로 나가지 않는다 ---- */
+const TPL_TEXT=[['관측소','관측소 이름과 지점번호','거창(284)'],['관측소명','관측소 이름','거창'],['지점번호','기상청 지점번호','284'],['조회기간','자료 조회 기간','1976-11-27 ~ 2026-11-26'],['자료연수','조회 기간(년)','50'],
+  ['최대일강수량','관측 최대 일강수량, mm (숫자만)','253.0'],['최대일','최대일 날짜','2004-08-18'],['배치','적용 배치','Day 15'],['적용기간','적용 30일 기간','2004-08-04 ~ 2004-09-02'],['30일합계','적용 30일 합계, mm','445.5'],
+  ['선행강우','적용 창에서 최대일 전 강우, mm','30.5'],['단위','강우강도 단위','m/day'],['시간단위','시간 단위','day'],['최대강우강도','최대일 강우강도 (고른 단위)','0.253'],['경사각','경사각 θ, ° (없으면 -)','33.7'],
+  ['관측소선정문구','관측소 선정 한 문단',''],['입력값문구','해석 프로그램 입력 방법 한 문단',''],['확률빈도','관측 최대가 몇 년 빈도인지','약 24년 빈도'],
+  ['그림1설명','그림1 설명 글',''],['그림2설명','그림2 설명 글',''],['그림3설명','그림3 설명 글',''],['그림4설명','그림4 설명 글','']];
+const TPL_BLOCK=[['근거문구','적용 강우 근거 문단 여러 개 (양식 문단 서식을 따름)'],['배치비교표','Day 1/15/30 비교 표'],['입력값표','침투해석 강우강도 입력값 표'],['인근관측소표','대상지 인근 관측소 표 (지도에서 찍은 경우)'],
+  ['그림1','적용 강우 그래프 (화면 설정 그대로)'],['그림2','세 배치 누적 비교 그래프'],['그림3','관측 최대와 확률강우량 비교 그래프'],['그림4','대안 조건(KDS 확률강우) 그래프'],['출처','자료 출처 목록']];
+async function tplValues(){const {r,W,imax,vmax,date,span,i0,i1}=st.res,p=st.pos,cw=W[p],u=U(),c=st.cos,th=parseFloat($('#th').value);
+  const paras=basisParas(),isStn=x=>x.startsWith('설계 대상지'),isRef=x=>x.startsWith('참고로 적용한'),isSyn=x=>x.startsWith('[가상'),isIn=x=>x.startsWith('해석 프로그램에는');
+  const sp=paras.find(isStn),pc=probCtx(),k=kSeries(),gt={bar:'일강수량 막대',line:'일강수량 꺾은선',both:'일강수량 막대와 누적 강우'}[GT()];
+  const T={관측소:`${r.name}(${r.id})`,관측소명:r.name,지점번호:String(r.id),조회기간:`${date(i0)} ~ ${date(i1)}`,자료연수:String(Math.round(span)),최대일강수량:f1(vmax),최대일:date(imax),배치:`Day ${p}`,
+    적용기간:`${cw.d[0].date} ~ ${cw.d[29].date}`,'30일합계':f1(cw.tot),선행강우:f1(cw.bef),단위:u.r,시간단위:u.t,최대강우강도:fv(vmax*u.rk,u),경사각:isNaN(th)?'-':String(th),
+    관측소선정문구:sp||`침투해석 강우조건에는 기상청 종관기상관측(ASOS) ${r.name} 관측소(지점번호 ${r.id})의 일강수량 자료를 적용하였다.`,입력값문구:paras.find(isIn)||'',확률빈도:pc?retTxt(pc.ret):'-',
+    그림1설명:`침투해석 적용 강우 (${r.name} ${r.id}, 최대일 Day ${p}, ${gt}${GT()==='both'?'':', 아래 누적 강우'}, ${u.r})`,그림2설명:`최대일 위치별 30일 누적 강우 비교 (${r.name} ${r.id}, mm, 점은 최대일)`,
+    그림3설명:pc?`관측 최대 일강수량과 재현기간별 24시간 확률강우량 비교 (${pc.cur.name}, WAMIS 지역빈도해석)`:'-',그림4설명:k?`확률강우 조건 (${k.c.cur.name}, ${k.T}년 빈도 ${k.D}시간 ${k.P.toFixed(1)} mm, ${u.r})`:'-'};
+  const rows=series(),half=Math.ceil(rows.length/2),f4=v=>v===0?'0':u.r==='m/s'?v.toExponential(3):String(Number(v.toPrecision(4))),q=x=>x.v==null?'-':f4(x.v*u.rk),qc=x=>x.v==null||c==null?'-':f4(x.v*u.rk*c);
+  const one=x=>x?[x.j,x.date,q(x)].concat(c!=null?[qc(x)]:[]):['','',''].concat(c!=null?['']:[]);
+  const hd=['Day','날짜',u.r].concat(c!=null?['×cosθ']:[]),ws=c!=null?[650,1350,1200,1200]:[750,1600,1500];
+  const src=['한국도로공사, 「도로설계요령」(2020) 제2권 토공 및 배수, 5편 토공, 7.6.1 안전율 (4)항, 158쪽.',`기상청, 지상(종관, ASOS) 일자료 조회서비스, 공공데이터포털(공공누리 제1유형). ${r.name}(${r.id}), ${date(i0)}~${date(i1)}.`];
+  if(sp)src.push('기상청 기상자료개방포털, 지점정보(관측소 위경도·해발고도).');if(pc)src.push('환경부 한강홍수통제소, 국가수자원관리종합정보시스템(WAMIS), 확률강우량(지역빈도해석).');
+  const B={근거문구:{paras:paras.filter(x=>!isStn(x)&&!isRef(x)&&!isSyn(x)&&!isIn(x)).concat(st.meta.synthetic?['[가상 자료로 만든 예시입니다. 실제 관측값이 아닙니다.]']:[])},
+    배치비교표:{xml:WTBL(['배치','30일 기간','최대일 전','최대일','최대일 후','30일 합계'],POS.map(q=>[`Day ${q}${q===p?' (적용)':''}`,`${W[q].d[0].date} ~ ${W[q].d[29].date}`,f1(W[q].bef),f1(vmax),f1(W[q].aft),f1(W[q].tot)]),[1500,2700,1300,1100,1300,1400],k=>POS[k]===p)},
+    입력값표:{xml:WTBL(hd.concat(hd),Array.from({length:half},(_,k)=>one(rows[k]).concat(one(rows[k+half]))),ws.concat(ws),k=>rows[k]&&rows[k].i===imax||rows[k+half]&&rows[k+half].i===imax)},
+    인근관측소표:MAP.near&&MAP.near[0]&&MAP.near[0].s.id===r.id?{xml:WTBL(['순위','지점번호','관측소','거리 (km)','해발 (m)','관측 시작','실제 자료 (년)'],MAP.near.map((x,i)=>[i+1,x.s.id,x.s.name,x.d.toFixed(1),x.s.alt,x.s.first?x.s.first.slice(0,4):'-',Math.floor(x.s.yrs)]),[800,1100,1300,1200,1200,1300,1500],k=>k===0)}:{paras:['(지도에서 대상지를 찍지 않아 인근 관측소 표가 없습니다.)']},
+    그림1:{img:['#f1',extra1(),15]},그림2:{img:['#f2',null,15]},그림3:pc?{img:['#f3',null,15]}:{paras:['(이 관측소는 확률강우량 비교 자료가 없습니다.)']},그림4:k?{img:['#f6',null,14]}:{paras:['(대안 조건 그래프를 만들 자료가 없습니다.)']},
+    출처:{paras:src.map(x=>'· '+x)}};
+  return {T,B}}
+/* zip 읽기: 무압축(0)과 deflate(8). deflate는 브라우저 DecompressionStream 사용 */
+async function unzip(buf){const u8=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-65557);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('docx(zip) 파일이 아닙니다');const n=dv.getUint16(e+10,true);let o=dv.getUint32(e+16,true);const out=[],dec=new TextDecoder();
+  for(let k=0;k<n;k++){if(dv.getUint32(o,true)!==0x02014b50)throw new Error('zip 목록을 읽지 못했습니다');const m=dv.getUint16(o+10,true),cs=dv.getUint32(o+20,true),nl=dv.getUint16(o+28,true),xl=dv.getUint16(o+30,true),cl=dv.getUint16(o+32,true),lo=dv.getUint32(o+42,true);
+    const name=dec.decode(u8.subarray(o+46,o+46+nl));o+=46+nl+xl+cl;if(name.endsWith('/'))continue;
+    const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u8.subarray(ds,ds+cs);let data;
+    if(m===0)data=raw.slice();else if(m===8){if(!window.DecompressionStream)throw new Error('이 브라우저는 압축 해제를 지원하지 않습니다. 최신 Chrome·Edge·Safari를 써 주세요');data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+    else throw new Error('지원하지 않는 압축 방식입니다');out.push({name,data})}
+  return out}
+const NS_W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const NSDECL='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+function ownP(n){let x=n.parentNode;while(x&&!(x.namespaceURI===NS_W&&x.localName==='p'))x=x.parentNode;return x}
+/* 한 XML 파트 안의 자리표시자를 바꾼다. blocks=false면 머리말·꼬리말처럼 글자만 바꾼다 */
+async function tplPart(xml,V,ctx,blocks){const d=new DOMParser().parseFromString(xml,'application/xml');if(d.getElementsByTagName('parsererror').length)throw new Error('문서 XML을 읽지 못했습니다');
+  const ser=new XMLSerializer(),ps=[...d.getElementsByTagNameNS(NS_W,'p')];
+  for(const p of ps){if(!p.parentNode)continue;const ts=[...p.getElementsByTagNameNS(NS_W,'t')].filter(t=>ownP(t)===p);if(!ts.length)continue;
+    const full=ts.map(t=>t.textContent).join('');if(!/\{[^{}]+\}/.test(full))continue;
+    const only=full.trim().match(/^\{\s*([^{}]+?)\s*\}$/);
+    if(blocks&&only&&V.B[only[1]]){const b=V.B[only[1]];ctx.used.add(only[1]);let frag='';
+      const pPr=p.getElementsByTagNameNS(NS_W,'pPr')[0],rPr=ts[0].parentNode.getElementsByTagNameNS(NS_W,'rPr')[0],pp=pPr&&pPr.parentNode===p?ser.serializeToString(pPr):'',rp=rPr?ser.serializeToString(rPr):'';
+      if(b.paras)frag=b.paras.map(t=>`<w:p>${pp}<w:r>${rp}<w:t xml:space="preserve">${X(t)}</w:t></w:r></w:p>`).join('');
+      else if(b.xml)frag=b.xml;
+      else if(b.img){const im=await pngPlain(...b.img.slice(0,2));if(im){ctx.imgs.push(im);const n=ctx.imgs.length;frag=WIMG('rIdSlopeRain'+n,9000+n,im.W,im.H,b.img[2])}else frag=`<w:p>${pp}<w:r>${rp}<w:t>(그림을 만들지 못했습니다)</w:t></w:r></w:p>`}
+      const fd=new DOMParser().parseFromString(`<x ${NSDECL}>${frag}</x>`,'application/xml'),par=p.parentNode;
+      [...fd.documentElement.childNodes].forEach(n=>par.insertBefore(d.importNode(n,true),p));par.removeChild(p);continue}
+    const pos=[];let acc=0;ts.forEach(t=>{pos.push(acc);acc+=t.textContent.length});
+    const ms=[...full.matchAll(/\{\s*([^{}]+?)\s*\}/g)].reverse();
+    for(const m of ms){const key=m[1];let val=V.T[key];
+      if(val==null){if(V.B[key])val=V.B[key].paras?V.B[key].paras.join(' '):null;if(val==null){ctx.unknown.add(key);continue}}
+      ctx.used.add(key);const s=m.index,e=s+m[0].length;
+      const si=pos.findIndex((p0,i)=>s>=p0&&s<p0+ts[i].textContent.length),ei=pos.findIndex((p0,i)=>e>p0&&e<=p0+ts[i].textContent.length);if(si<0||ei<0)continue;
+      for(let i=si;i<=ei;i++){const t=ts[i],tx=t.textContent,a=Math.max(0,s-pos[i]),b2=Math.min(tx.length,e-pos[i]);t.textContent=tx.slice(0,a)+(i===si?val:'')+tx.slice(b2);t.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve')}
+      acc=0;ts.forEach((t,i)=>{pos[i]=acc;acc+=t.textContent.length})}}
+  return ser.serializeToString(d)}
+async function fillTemplate(file){if(!/\.(docx|dotx)$/i.test(file.name))throw new Error('Word .docx 파일만 넣을 수 있습니다 (.doc, .hwp는 안 됨)');if(file.size>30e6)throw new Error('30 MB보다 큰 파일은 넣을 수 없습니다');
+  const files=await unzip(await file.arrayBuffer()),dec=new TextDecoder(),get=n=>files.find(f=>f.name===n);
+  const docF=get('word/document.xml');if(!docF)throw new Error('Word 문서 본문(word/document.xml)이 없습니다');
+  const V=await tplValues(),ctx={imgs:[],used:new Set(),unknown:new Set()};
+  docF.data=dec.decode(docF.data);docF.data=await tplPart(docF.data,V,ctx,true);
+  for(const f of files)if(/^word\/(header|footer)\d*\.xml$/.test(f.name)){f.data=await tplPart(dec.decode(f.data),V,ctx,false)}
+  if(ctx.imgs.length){const rf=get('word/_rels/document.xml.rels');let rels=rf?dec.decode(rf.data):'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';
+    rels=rels.replace('</Relationships>',ctx.imgs.map((m,i)=>`<Relationship Id="rIdSlopeRain${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/slope_rain_${i+1}.png"/>`).join('')+'</Relationships>');
+    if(rf)rf.data=rels;else files.push({name:'word/_rels/document.xml.rels',data:rels});ctx.imgs.forEach((m,i)=>files.push({name:`word/media/slope_rain_${i+1}.png`,data:m.data}))}
+  const ct=get('[Content_Types].xml');if(ct){let s=dec.decode(ct.data).replace('wordprocessingml.template.main+xml','wordprocessingml.document.main+xml');if(ctx.imgs.length&&!/Extension="png"/i.test(s))s=s.replace('</Types>','<Default Extension="png" ContentType="image/png"/></Types>');ct.data=s}
+  files.sort((a,b)=>(a.name==='[Content_Types].xml'?-1:0)-(b.name==='[Content_Types].xml'?-1:0));
+  return {blob:zipStore(files),ctx}}
+async function exampleTemplate(){const H=WH,P=t=>WP(t,{ind:1}),C=WCAPT,c2=WCAP;
+  const body=H('1. 깎기부 침투해석 적용 강우강도',1)+H('1.1 강우 관측소 선정',2)+P('{관측소선정문구}')+C('표 1. 대상지 인근 기상청 관측소')+WP('{인근관측소표}')+
+    H('1.2 적용 강우',2)+P('적용 관측소: {관측소}, 조회 기간 {조회기간}(약 {자료연수}년), 관측 최대 일강수량 {최대일강수량} mm({최대일}), 적용 배치 {배치}({적용기간}), 30일 합계 {30일합계} mm.')+WP('{근거문구}',{ind:1})+
+    C('표 2. 최대일 위치별 30일 강우량 (단위 mm)')+WP('{배치비교표}')+WP('{그림1}',{jc:'center'})+c2('그림 1. {그림1설명}')+WP('{그림2}',{jc:'center'})+c2('그림 2. {그림2설명}')+
+    H('1.3 해석 입력값',2)+P('{입력값문구}')+C('표 3. 침투해석 강우강도 입력값 (시간 {시간단위}, 강우강도 {단위}, θ = {경사각}°)')+WP('{입력값표}')+
+    H('1.4 확률강우량과 비교 (참고)',2)+P('관측 최대 일강수량은 WAMIS 24시간 확률강우량 기준 {확률빈도}에 해당한다.')+WP('{그림3}',{jc:'center'})+c2('그림 3. {그림3설명}')+H('자료 출처',2)+WP('{출처}',{sz:18,jc:'left'});
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NSDECL}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  return zipStore([{name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+    {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name:'word/document.xml',data:doc}])}
+$('#tplist').innerHTML='<tr><th>자리표시자</th><th>들어가는 내용</th></tr>'+TPL_TEXT.map(([k,d,e])=>`<tr><td><code>{${k}}</code></td><td>${esc(d)}${e?` <span class="cap">예: ${esc(e)}</span>`:''}</td></tr>`).join('')+
+  TPL_BLOCK.map(([k,d])=>`<tr><td><code>{${k}}</code> <span class="tag">문단 단독</span></td><td>${esc(d)}</td></tr>`).join('');
+$('#tplex').onclick=async()=>{save('slope_rain_template_example.docx',await exampleTemplate());gc('template-example','예시 양식 받기',true)};
+$('#wtpl').onclick=$('#tplgo').onclick=()=>$('#tplfile').click();
+$('#tplfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('#tplmsg');m.textContent='채우는 중…';
+  try{const {blob,ctx}=await fillTemplate(f);save(f.name.replace(/\.(docx|dotx)$/i,'')+`_${st.res.r.id}_Day${st.pos}.docx`,blob);gc('template-fill','내 양식으로 채우기',true);
+    const u=[...ctx.used],x=[...ctx.unknown];m.textContent=u.length?`자리표시자 ${u.length}종을 채웠습니다${x.length?`. 모르는 자리표시자는 그대로 두었습니다: ${x.map(k=>'{'+k+'}').join(', ')}`:''}.`:'양식에서 {자리표시자}를 찾지 못했습니다. 아래 목록의 이름을 중괄호로 넣어 주세요.';flash(m.textContent)}
+  catch(err){m.textContent='채우지 못했습니다: '+err.message}});
+/* 수요 설문: 체크한 항목만 익명 이벤트로 센다(GoatCounter, 쿠키·개인정보 없음) */
+$('#svgo').onclick=()=>{const v=[...document.querySelectorAll('#svq input:checked')].map(x=>x.value);if(!v.length){$('#svmsg').textContent='항목을 하나 이상 골라 주세요.';return}
+  v.forEach(k=>gc('survey-'+k,'보고서 형식 수요: '+k,true));$('#svgo').disabled=true;$('#svmsg').textContent='보내 주셔서 감사합니다. 고른 항목 수만 익명으로 세며 다른 정보는 받지 않습니다.';try{localStorage.setItem('rain_survey','1')}catch(e){}};
+try{if(localStorage.getItem('rain_survey')){$('#svgo').disabled=true;$('#svmsg').textContent='이미 보내 주셨습니다. 감사합니다.'}}catch(e){}
+
 boot().catch(e=>{$('#warn').hidden=false;$('#warn').textContent='불러오기 오류: '+e.message});
 }
 </script>
