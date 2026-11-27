@@ -10,7 +10,8 @@
    COLOUR 흰 바탕, 코발트 제목띠 #1240e0, 막대 파랑 #257de0, 최대일 주황 #f47230, 세 창 파랑·주황·청록
    TYPE Space Grotesk(숫자·제목) + Noto Sans KR(본문)
    LAYOUT 노트북: 제목띠(지점·기간 입력) → 핵심 수치 줄 → 좌 2/3 막대그림, 우 1/3 세 창 비교표. 폰: 세로로 쌓음 */
-:root{color-scheme:light;--bg:#f5f6f8;--card:#ffffff;--panel:#f8f9fb;--ink:#111827;--sub:#424b5a;--line:#e3e6eb;--axis:#9aa1ad;--accent:#1d4ed8;--accent-ink:#ffffff;--s1:#257de0;--s2:#f47230;--s3:#00a37f;--warn:#7a4a00;--warnbg:#fff4dc}
+:root{color-scheme:light dark;--bd:#cfd4dc;--field:#ffffff;--chip:#eef0f4;--bg:#f5f6f8;--card:#ffffff;--panel:#f8f9fb;--ink:#111827;--sub:#424b5a;--line:#e3e6eb;--axis:#9aa1ad;--accent:#1d4ed8;--accent-ink:#ffffff;--s1:#257de0;--s2:#f47230;--s3:#00a37f;--warn:#7a4a00;--warnbg:#fff4dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#181b21;--panel:#1f232a;--ink:#eceff4;--sub:#aeb6c2;--line:#2e333c;--axis:#6b7380;--accent:#7aa2ff;--accent-ink:#0f1115;--s1:#4a95ee;--s2:#ff8a4c;--s3:#2bc59c;--warn:#ffcf7a;--warnbg:#3a2e14;--bd:#3a404a;--field:#11141a;--chip:#262a32}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
 .band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
@@ -21,14 +22,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR"
 .strip p{margin:0;color:var(--sub);font-size:15px}
 .ctrl{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;margin-top:18px}
 .ctrl label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;color:var(--sub)}
-.ctrl input,.ctrl select{font:16px "Noto Sans KR",sans-serif;padding:9px 10px;border:1px solid #cfd4dc;border-radius:8px;background:#fff;color:var(--ink);min-height:42px}
+.ctrl input,.ctrl select{font:16px "Noto Sans KR",sans-serif;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink);min-height:42px}
 .ctrl input:focus,.ctrl select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
 #q{width:min(240px,100%)}
 #stn{width:min(300px,100%)}
 .num{width:6.5em}
-.seg{display:inline-flex;background:#eef0f4;border-radius:8px;padding:3px;gap:2px}
+.seg{display:inline-flex;background:var(--chip);border-radius:8px;padding:3px;gap:2px}
 .seg button{font:600 15px "Space Grotesk","Noto Sans KR",sans-serif;padding:7px 14px;border:0;border-radius:6px;background:transparent;color:var(--sub);cursor:pointer;min-height:36px}
-.seg button[aria-pressed=true]{background:#fff;color:var(--accent);box-shadow:0 1px 2px rgba(17,24,39,.12)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 1px 2px rgba(17,24,39,.12)}
 .seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .notice{background:var(--warnbg);color:var(--warn);padding:10px 14px;border-radius:8px;margin-top:14px;font-size:14px}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:20px}
@@ -43,7 +44,7 @@ h2{font:600 19px/1.3 "Space Grotesk","Noto Sans KR",sans-serif;margin:0 0 4px;le
 .fig.sm{min-height:260px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font:13px "Noto Sans KR",sans-serif;fill:var(--sub)}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:6px 8px;border-radius:4px;white-space:nowrap;transform:translate(-50%,-110%)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;padding:6px 8px;border-radius:4px;white-space:nowrap;transform:translate(-50%,-110%)}
 .panel,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -56,7 +57,7 @@ tr.on td{font-weight:700}
 .sec{margin-top:36px;padding-bottom:8px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
-.btn{font:500 14px "Noto Sans KR",sans-serif;padding:9px 14px;border:1px solid #cfd4dc;background:#fff;color:var(--ink);border-radius:8px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
+.btn{font:500 14px "Noto Sans KR",sans-serif;padding:9px 14px;border:1px solid var(--bd);background:var(--field);color:var(--ink);border-radius:8px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
 .btn:hover{border-color:var(--accent);color:var(--accent)}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .btn.pri:hover{background:#1e40af;color:#fff}
@@ -68,14 +69,14 @@ tr.on td{font-weight:700}
 .repx .chk{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--ink)}
 .repx .chk label{display:flex;gap:6px;align-items:center}
 .repx .btn{justify-self:start}
-#tplist code,#tplsec code{font-size:13px;background:#eef0f4;padding:1px 5px;border-radius:4px}#tplist td,#tplist th{vertical-align:top;text-align:left}#tplist .tag{font-size:11px;padding:1px 5px;border-radius:4px;background:var(--warnbg);color:var(--warn);white-space:nowrap}
+#tplist code,#tplsec code{font-size:13px;background:var(--chip);padding:1px 5px;border-radius:4px}#tplist td,#tplist th{vertical-align:top;text-align:left}#tplist .tag{font-size:11px;padding:1px 5px;border-radius:4px;background:var(--warnbg);color:var(--warn);white-space:nowrap}
 #svq{display:block}#svq summary{cursor:pointer}
 .basis{background:var(--panel,#f5f6f8);border-radius:10px;padding:14px 16px;margin-top:10px}
 .actions .opts{display:flex;flex-wrap:wrap;gap:8px 14px;margin-left:auto}
 .actions .opts label{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:center}
 
-.actions .opts select{font:16px "Noto Sans KR",sans-serif;padding:7px 8px;border:1px solid #cfd4dc;border-radius:8px;background:#fff;color:var(--ink);min-height:40px}
-.actions .opts input{font:16px "Noto Sans KR",sans-serif;width:5.2em;padding:7px 8px;border:1px solid #cfd4dc;border-radius:8px;background:#fff;color:var(--ink)}
+.actions .opts select{font:16px "Noto Sans KR",sans-serif;padding:7px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink);min-height:40px}
+.actions .opts input{font:16px "Noto Sans KR",sans-serif;width:5.2em;padding:7px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink)}
 #msg{margin:0;width:100%;font-size:14px;color:var(--accent)}
 #msg:empty{display:none}
 @media(max-width:600px){
@@ -96,7 +97,7 @@ tr.on td{font-weight:700}
 }
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .row label{font-size:14px;display:flex;gap:6px;align-items:center}
-.row input{font:16px "Noto Sans KR",sans-serif;width:5.5em;padding:6px 8px;border:1px solid #cfd4dc;border-radius:8px;background:#fff;color:var(--ink)}
+.row input{font:16px "Noto Sans KR",sans-serif;width:5.5em;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink)}
 .note{font-size:14px;color:var(--sub);max-width:70ch}
 .note li{margin-bottom:6px}
 .cosfig{margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
@@ -132,7 +133,7 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
 .near .tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:5px;background:var(--warnbg);color:var(--warn);margin-left:4px}
 .near .btn{min-height:36px;padding:6px 12px;flex:none}
 .coord{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.coord input{font:16px "Noto Sans KR",sans-serif;padding:8px 10px;border:1px solid #cfd4dc;border-radius:8px;background:#fff;color:var(--ink);width:min(260px,100%)}
+.coord input{font:16px "Noto Sans KR",sans-serif;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink);width:min(260px,100%)}
 .posseg button{white-space:nowrap}@media(max-width:560px){.card .posseg{flex:1 1 100%}}
 .tsel{max-height:300px;overflow-y:auto}.tsel table td,.tsel table th{padding-top:3px;padding-bottom:3px}.tsel th{position:sticky;top:0;background:var(--card)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
@@ -322,7 +323,7 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
     <h2>참고 확률강우량 (지역빈도해석)</h2>
     <p class="cap" id="refcap"></p>
     <p class="cap" id="refterms">출처: 환경부 한강홍수통제소, 국가수자원관리종합정보시스템(WAMIS) 「전국 하천유역 홍수량 및 확률강우량 정보」 확률강우량(지역빈도해석). 공공기관이 공개한 자료를 무료 참고값으로 그대로 옮겨 표시합니다.</p>
-    <div class="row"><label>WAMIS 관측소<select id="refst" style="font:16px 'Noto Sans KR',sans-serif;padding:6px 8px;border:1px solid var(--axis);border-radius:6px;background:#fff;color:var(--ink);max-width:80vw"></select></label></div>
+    <div class="row"><label>WAMIS 관측소<select id="refst" style="font:16px 'Noto Sans KR',sans-serif;padding:6px 8px;border:1px solid var(--axis);border-radius:6px;background:var(--field);color:var(--ink);max-width:80vw"></select></label></div>
     <div class="two">
       <div class="scroll"><table id="tr"></table></div>
       <ul class="note" id="refnote"></ul>
@@ -479,6 +480,9 @@ function conv(){
   st.rows=rows;st.cos=c;basis();
 }
 
+/* 그래프 위 글자: 흰 테두리 대신 카드색 바탕 칩(다크 모드 강제 변환에서도 읽힘) */
+function lab(x,y,an,t,fill,W){const txt=String(t),w=[...txt.replace(/<[^>]+>/g,'')].reduce((a,c)=>a+(c.charCodeAt(0)>0x2000?13:c===' '?3.8:7.4),0)+8,x0r=an==='end'?x-w+4:an==='middle'?x-w/2:x-4,x0=Math.max(2,W?Math.min(W-w-2,x0r):x0r);x+=x0-x0r;
+  return `<rect x="${x0}" y="${y-12}" width="${w}" height="17" rx="4" fill="var(--card)" fill-opacity=".92"/><text x="${x}" y="${y}" text-anchor="${an}" style="fill:${fill||'var(--ink)'}">${txt}</text>`}
 function niceMax(v){if(v<=0)return 10;const e=10**Math.floor(Math.log10(v)),m=v/e;return ([1,2,2.5,4,5,6,8,10].find(k=>m<=k*1.0001))*e}
 function ticks(mx){return [0,.25,.5,.75,1].map(k=>k*mx)}
 
@@ -506,10 +510,10 @@ function draw1(){
     s+=`<rect x="${L+k*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent" data-k="${k}"/>`});
   if(gt==='line'){let seg=[],d='';rows.forEach((x,k)=>{if(x.v==null){if(seg.length)d+='M'+seg.join('L');seg=[];return}seg.push(cxk(k)+','+y(x.v*u.rk))});if(seg.length)d+='M'+seg.join('L');
     s+=`<path d="${d}" fill="none" stroke="var(--s1)" stroke-width="2.2" stroke-linejoin="round" pointer-events="none"/>`;
-    rows.forEach((x,k)=>{if(x.v==null)return;const isMax=x.i===st.res.imax;s+=`<circle cx="${cxk(k)}" cy="${y(x.v*u.rk)}" r="${isMax?5:bw>9?2.8:1.8}" fill="${isMax?'var(--s2)':'var(--s1)'}" stroke="#fff" stroke-width="${isMax?2:1}" pointer-events="none"/>`})}
+    rows.forEach((x,k)=>{if(x.v==null)return;const isMax=x.i===st.res.imax;s+=`<circle cx="${cxk(k)}" cy="${y(x.v*u.rk)}" r="${isMax?5:bw>9?2.8:1.8}" fill="${isMax?'var(--s2)':'var(--s1)'}" stroke="var(--card)" stroke-width="${isMax?2:1}" pointer-events="none"/>`})}
   if(gt==='both'){s+=`<polyline fill="none" stroke="var(--s2)" stroke-width="2.4" stroke-linejoin="round" pointer-events="none" points="${cum.map((v,k)=>cxk(k)+','+yc(v)).join(' ')}"/>`;
-    s+=`<text x="${cxk(n-1)}" y="${yc(cum[n-1])-8}" text-anchor="end" style="fill:var(--ink)" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">누적 ${ft(cum[n-1])} ${lu}</text>`}
-  if(jm>0){const k=jm-1,x=rows[k],lft=gt==='both'&&k>=8;s+=`<text x="${lft?cxk(k)-bw*.45:cxk(k)}" y="${y(x.v*u.rk)-8}" text-anchor="${lft?'end':k<3?'start':k>n-4?'end':'middle'}" style="fill:var(--ink)" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">최대 ${u.r==='mm/day'?f1(x.v)+' mm':fv(x.v*u.rk,u)+' '+u.r} · ${x.date}</text>`}
+    s+=`${lab(cxk(n-1),yc(cum[n-1])-8,'end',`누적 ${ft(cum[n-1])} ${lu}`,null,Wd)}`}
+  if(jm>0){const k=jm-1,x=rows[k],lft=gt==='both'&&k>=8;s+=`${lab(lft?cxk(k)-bw*.45:cxk(k),y(x.v*u.rk)-8,lft?'end':k<3?'start':k>n-4?'end':'middle',`최대 ${u.r==='mm/day'?f1(x.v)+' mm':fv(x.v*u.rk,u)+' '+u.r} · ${x.date}`,null,Wd)}`}
   s+=`<line x1="${L}" x2="${Wd-R}" y1="${H-B}" y2="${H-B}" stroke="var(--axis)"/>`+xLabels(rows,cxk,H-B,bw,Wd<520,jm);
   s+=`<text x="${(L+Wd-R)/2}" y="${H-6}" text-anchor="middle">${dd?`날짜 (Day 1 = ${rows[0].date}, Day ${n} = ${rows[n-1].date})`:`Day (Day 1 = ${rows[0].date})`}</text></svg>`;
   box.style.height=H+'px';
@@ -534,7 +538,7 @@ function draw2(){
   for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<16)ends[k].y=ends[k-1].y+16;
   POS.forEach((p,k)=>{const on=p===st.pos;
     s+=`<polyline fill="none" stroke="${COL[p]}" stroke-width="${on?3:2}" stroke-linejoin="round" opacity="${on?1:.75}" points="${cum[k].map((v,j)=>X(j)+','+Y(v)).join(' ')}"/>`;
-    s+=`<circle cx="${X(p-1)}" cy="${Y(cum[k][p-1])}" r="4.5" fill="${COL[p]}" stroke="#fff" stroke-width="2"/>`;
+    s+=`<circle cx="${X(p-1)}" cy="${Y(cum[k][p-1])}" r="4.5" fill="${COL[p]}" stroke="var(--card)" stroke-width="2"/>`;
     const e=ends.find(x=>x.p===p);s+=`<text x="${X(29)+8}" y="${e.y+4}" style="fill:var(--ink)">Day ${p} · ${Math.round(cum[k][29])}</text>`});
   s+=`<text x="${(L+Wd-R)/2}" y="${H-4}" text-anchor="middle">Day · 점은 최대일</text></svg>`;
   box.innerHTML=s;
@@ -554,16 +558,16 @@ function draw3(){const box=$('#f3');if(!box)return;const c=probCtx();if(!c){box.
   let s=`<svg viewBox="0 0 ${Wd} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="재현기간별 확률강우량과 관측 최대 일강수량 비교">`;
   s+=ticks(mx).map(t=>`<line x1="${L}" x2="${Wd-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(t)+4}" text-anchor="end">${t}</text>`).join('');
   s+=`<text x="${L}" y="14">mm</text><line x1="${L}" x2="${Wd-R}" y1="${H-B}" y2="${H-B}" stroke="var(--axis)"/>`;
-  const lab=Wd<520?[2,5,10,30,50,100,500]:ts;lab.filter(t=>ts.includes(t)).forEach(t=>{s+=`<text x="${X(t)}" y="${H-B+16}" text-anchor="middle"${t===50?' style="fill:var(--ink);font-weight:600"':''}>${t}</text>`});
+  const xtk=Wd<520?[2,5,10,30,50,100,500]:ts;xtk.filter(t=>ts.includes(t)).forEach(t=>{s+=`<text x="${X(t)}" y="${H-B+16}" text-anchor="middle"${t===50?' style="fill:var(--ink);font-weight:600"':''}>${t}</text>`});
   s+=`<text x="${(L+Wd-R)/2}" y="${H-4}" text-anchor="middle">재현기간 (년, 로그 눈금)</text>`;
   s+=`<polyline fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-linejoin="round" points="${ts.map(t=>X(t)+','+Y(P[t][0])).join(' ')}"/>`;
-  ts.forEach(t=>{s+=`<circle cx="${X(t)}" cy="${Y(P[t][0])}" r="${t===50?5:3}" fill="var(--s1)" stroke="#fff" stroke-width="1.5"/>`});
-  const p50=P[50]&&P[50][0];if(p50)s+=`<text x="${X(50)-8}" y="${Y(p50)-10}" text-anchor="end" style="fill:var(--ink)" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">50년 빈도 ${p50.toFixed(1)} mm</text>`;
+  ts.forEach(t=>{s+=`<circle cx="${X(t)}" cy="${Y(P[t][0])}" r="${t===50?5:3}" fill="var(--s1)" stroke="var(--card)" stroke-width="1.5"/>`});
+  const p50=P[50]&&P[50][0];if(p50)s+=`${lab(X(50)-8,Y(p50)-10,'end',`50년 빈도 ${p50.toFixed(1)} mm`)}`;
   const A=annMax().map(a=>a.v).sort((a,b)=>b-a),na=A.length;A.forEach((w,m)=>{const Tp=(na+1)/(m+1);if(Tp<ts[0]||Tp>ts[ts.length-1])return;s+=`<circle cx="${X(Tp)}" cy="${Y(w)}" r="3.2" fill="#fff" stroke="#8a94a6" stroke-width="1.5"/>`});
   s+=`<text x="${Wd-R}" y="${H-B-8}" text-anchor="end"><tspan style="fill:#8a94a6">○</tspan> 연 최대 일강수량 ${na}개(순위 기준 재현기간)</text>`;
   s+=`<line x1="${L}" x2="${Wd-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--s2)" stroke-width="2" stroke-dasharray="6 4"/>`;
-  s+=`<text x="${L+6}" y="${Y(v)-7}" style="fill:var(--ink)" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">관측 최대 ${f1(v)} mm (${st.res.date(st.res.imax)})</text>`;
-  if(ret.T!=null){const x=X(ret.T);s+=`<line x1="${x}" x2="${x}" y1="${Y(v)}" y2="${H-B}" stroke="var(--s2)" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${x}" cy="${Y(v)}" r="5.5" fill="var(--s2)" stroke="#fff" stroke-width="2"/><text x="${x+8}" y="${Y(v)+18}" style="fill:var(--s2);font-weight:700" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${retTxt(ret)}</text>`}
+  s+=`${lab(L+6,Y(v)-7,'start',`관측 최대 ${f1(v)} mm (${st.res.date(st.res.imax)})`)}`;
+  if(ret.T!=null){const x=X(ret.T);s+=`<line x1="${x}" x2="${x}" y1="${Y(v)}" y2="${H-B}" stroke="var(--s2)" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${x}" cy="${Y(v)}" r="5.5" fill="var(--s2)" stroke="var(--card)" stroke-width="2"/>${lab(x+8,Y(v)+18,'start',`${retTxt(ret)}`,'var(--s2);font-weight:700')}`}
   s+='</svg>';box.innerHTML=s}
 function annMax(){const {r,i0,i1}=st.res,t0=toD(r.first),rn=r.rn,Y={};
   for(let i=i0;i<=i1;i++){const y=iso(t0+i*DAY).slice(0,4);const o=Y[y]||(Y[y]={y:+y,v:-1,i:-1,n:0});if(rn[i]==null)continue;o.n++;if(rn[i]>o.v){o.v=rn[i];o.i=i}}
@@ -598,7 +602,7 @@ function draw5(){const box=$('#f5');if(!box||!st.res)return;const Wd=box.clientW
   [[2,'50%','var(--s1)'],[10,'10%','var(--s3)'],[50,'2%','var(--s2)']].forEach(([T0,pc,col],j)=>{const x=X(g.q(T0));s+=`<line x1="${x}" x2="${x}" y1="${T-4}" y2="${H-B}" stroke="${col}" stroke-width="1.6" stroke-dasharray="4 3"/><text x="${x}" y="${T-8}" text-anchor="middle" style="fill:${col};font-weight:700">${T0}년</text>`;
     s+=`<text x="${Wd-R}" y="${(nar?14:14)+j*16}" text-anchor="end" style="fill:${col};font-weight:600">${T0}년 빈도 ${Math.round(g.q(T0))} mm · 넘을 확률 ${pc}</text>`});
   const v=st.res.vmax;s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${H-B}" y2="${H-B+6}" stroke="var(--ink)" stroke-width="2"/>`;
-  s+=`<text x="${X(v)}" y="${H-B-6}" text-anchor="middle" style="fill:var(--ink)" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">관측 최대</text>`;
+  s+=`${lab(X(v),H-B-6,'middle',`관측 최대`)}`;
   const step=xm-x0m>400?100:50;for(let x=x0m;x<=xm;x+=step)s+=`<text x="${X(x)}" y="${H-B+16}" text-anchor="middle">${x}</text>`;
   s+=`<line x1="${L}" x2="${Wd-R}" y1="${H-B}" y2="${H-B}" stroke="var(--axis)"/><text x="${(L+Wd-R)/2}" y="${H-4}" text-anchor="middle">연 최대 일강수량 (mm) · 막대 = 그 크기였던 해의 수</text></svg>`;box.innerHTML=s;
   const c=probCtx(),P=c&&c.P;
@@ -660,7 +664,9 @@ function caption(){const {r,imax,vmax,date,span,i0,i1}=st.res;
   return `자료: 기상청 지상(종관, ASOS) 일자료, 공공데이터포털(공공누리 제1유형). 지점 ${r.id} ${r.name}, 조회 기간 ${date(i0)}~${date(i1)}(약 ${Math.round(span)}년). 과거 관측 최대 일강수량 ${f1(vmax)} mm(${date(imax)})를 30일 창의 Day ${st.pos}에 배치. 단위 ${U().t} · ${U().r}.`+(st.meta.synthetic?' [가상 자료]':'')}
 function save(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2e3);
   flash(`${name} 파일을 내려받았습니다.`)}
-function svgText(sel,title,cap,extra){const svg=$(sel+' svg').cloneNode(true);const cs=getComputedStyle(document.documentElement);
+/* 내보내는 그림은 화면 테마와 상관없이 항상 밝은 색 */
+const LIGHT={bd:'#cfd4dc',field:'#ffffff',chip:'#eef0f4',bg:'#f5f6f8',card:'#ffffff',panel:'#f8f9fb',ink:'#111827',sub:'#424b5a',line:'#e3e6eb',axis:'#9aa1ad',accent:'#1d4ed8',s1:'#257de0',s2:'#f47230',s3:'#00a37f',warn:'#7a4a00',warnbg:'#fff4dc'};
+function svgText(sel,title,cap,extra){const svg=$(sel+' svg').cloneNode(true);const cs={getPropertyValue:k=>LIGHT[k.slice(2)]||''};
   let inner=svg.innerHTML.replace(/&nbsp;/g,'&#160;').replace(/var\(--([a-z0-9]+)\)/g,(m,k)=>cs.getPropertyValue('--'+k).trim()||'#888');
   const W=+svg.getAttribute('viewBox').split(' ')[2];let H=+svg.getAttribute('viewBox').split(' ')[3];
   if(extra){const ex=extra(W);inner+=`<g transform="translate(0,${H+10})">${ex.inner.replace(/var\(--([a-z0-9]+)\)/g,(m,k)=>cs.getPropertyValue('--'+k).trim()||'#888')}</g>`;H+=10+ex.H}
@@ -678,7 +684,7 @@ function cumPanel(W){const dd=XD(),H=dd?276:230,u=U(),lu=u.r.split('/')[0],k=u.r
   s+=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--axis)"/>`;
   s+=xLabels(rows,X,H-B,(W-L-R)/n,W<520,im+1);
   s+=`<polyline fill="none" stroke="var(--s2)" stroke-width="2.5" stroke-linejoin="round" points="${cum.map((v,j)=>X(j)+','+Y(v)).join(' ')}"/>`;
-  if(im>=0)s+=`<circle cx="${X(im)}" cy="${Y(cum[im])}" r="4.5" fill="var(--s2)" stroke="#fff" stroke-width="2"/>`;
+  if(im>=0)s+=`<circle cx="${X(im)}" cy="${Y(cum[im])}" r="4.5" fill="var(--s2)" stroke="var(--card)" stroke-width="2"/>`;
   s+=`<text x="${X(n-1)}" y="${Y(cum[n-1])-8}" text-anchor="end" style="fill:#111827">${ft(cum[n-1])} ${lu}</text>`;
   s+=`<text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">${dd?'날짜':'Day'} · 점은 최대일</text>`;
   return {inner:s,H}}
