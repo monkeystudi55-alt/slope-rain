@@ -79,6 +79,7 @@ tr.on td{font-weight:700}
 @media(max-width:600px){
  .actions{padding:12px}
  .actions .grp{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .actions #wrep{grid-column:1/-1}
  .actions .grp:nth-child(2){grid-template-columns:repeat(4,1fr)}
  .actions .grp .btn{justify-content:center;padding:9px 6px}
  .actions .grp:nth-child(2) .btn{font-size:13px;gap:4px}
@@ -131,6 +132,8 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
 .near .btn{min-height:36px;padding:6px 12px;flex:none}
 .coord{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .coord input{font:16px "Noto Sans KR",sans-serif;padding:8px 10px;border:1px solid #cfd4dc;border-radius:8px;background:#fff;color:var(--ink);width:min(260px,100%)}
+.posseg button{white-space:nowrap}@media(max-width:560px){.card .posseg{flex:1 1 100%}}
+.tsel{max-height:300px;overflow-y:auto}.tsel table td,.tsel table th{padding-top:3px;padding-bottom:3px}.tsel th{position:sticky;top:0;background:var(--card)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
 </style>
 
@@ -144,7 +147,7 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
     <label>지점<select id="stn"></select></label>
     <label>조회 기간(년)<input id="yrs" class="num" type="number" min="10" max="120" value="50"></label>
     <label>기준 종료일<input id="endd" type="date"></label>
-    <label>최대일 위치<span class="seg" id="pos" role="group" aria-label="최대일 위치"><button data-p="1" aria-pressed="false">Day 1</button><button data-p="15" aria-pressed="true">Day 15</button><button data-p="30" aria-pressed="false">Day 30</button></span></label>
+    <label>최대일 위치<span class="seg posseg" id="pos" role="group" aria-label="최대일 위치"><button data-p="1" aria-pressed="false">Day 1</button><button data-p="15" aria-pressed="true">Day 15</button><button data-p="30" aria-pressed="false">Day 30</button></span></label>
   </div>
   <div id="synth" class="notice" hidden>가상 자료로 동작 중입니다. 지점과 값은 모두 난수로 만든 것이며 실제 관측값이 아닙니다. 인증키를 넣고 자료를 받으면 실제 기상청 자료로 바뀝니다.</div>
 </div></header>
@@ -169,6 +172,7 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
     <div class="grp">
       <button class="btn pri" id="ctab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>표 복사</button>
       <button class="btn pri" id="cimg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l3-3 3 3 2-2 3 3"/><circle cx="9" cy="9" r="1.5"/></svg>그래프 복사</button>
+      <button class="btn pri" id="wrep" title="관측소 선정, 근거 문구, 그림, 입력값 표를 Word(.docx)로 내려받습니다. 넣을 절은 아래 '보고서 근거 문구'에서 고릅니다."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Word 보고서</button>
     </div>
     <div class="grp">
       <button class="btn" id="dcsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>CSV</button>
@@ -201,12 +205,15 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
 
   <div class="main">
     <section class="card">
-      <h2 id="t1">30일 일강수량</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><h2 id="t1" style="margin:0">30일 일강수량</h2><span class="seg posseg" role="group" aria-label="최대일 위치"><button data-p="1" aria-pressed="false">Day 1</button><button data-p="15" aria-pressed="true">Day 15</button><button data-p="30" aria-pressed="false">Day 30</button></span></div>
       <p class="cap" id="c1"></p>
       <div class="fig" id="f1"></div>
     </section>
     <section class="panel">
-      <h2>최대일 위치별 비교</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between"><h2 id="tselh" style="margin:0">적용 강우강도</h2><button class="btn" id="ctab2" type="button" style="min-height:34px;padding:5px 12px">표 복사</button></div>
+      <p class="cap" id="tselc"></p>
+      <div class="scroll tsel"><table id="tsel"></table></div>
+      <h2 style="margin-top:18px">최대일 위치별 비교</h2>
       <p class="cap">같은 최대일을 30일 창의 Day 1, Day 15, Day 30에 둔 세 경우입니다. 어느 창이 가장 불리한지는 침투해석으로만 판단할 수 있어 여기서는 강우량만 비교합니다.</p>
       <div class="scroll"><table id="tw"></table></div>
       <h2 style="margin-top:18px">최대일 직전 실제 누적강우</h2>
@@ -263,8 +270,6 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
       </figure>
       <p class="cap"><b>참고용</b>: SoilWorks 침투해석의 면유량 경계에는 "침투율"(면유량이 실제 지반에 침투되는 비율) 항목이 있고, "침투율 함수"는 요소 경계선의 기울기(X축과 평행 0°, 방향 무관 0~90°)에 대한 침투율 값을 <b>사용자가 직접 입력</b>해 정의합니다. 매뉴얼에 경사에 따른 자동 감소(cosθ)나 기본 함수는 나와 있지 않습니다(<a href="https://manual.midasuser.com/KR/SOILWORKS/latest/seepage/%EA%B2%BD%EA%B3%84%EC%A1%B0%EA%B1%B4%ED%95%B4%EC%84%9D/boundary/Surface_Flux.html" target="_blank" rel="noopener">면유량</a>, <a href="https://manual.midasuser.com/KR/SOILWORKS/latest/seepage/%EA%B2%BD%EA%B3%84%EC%A1%B0%EA%B1%B4%ED%95%B4%EC%84%9D/boundary/SeepageRateFunction.html" target="_blank" rel="noopener">침투율함수</a>, SoilWorks 온라인 도움말, 2026-07-09 수정판). 그래서 두 가지 중 <b>하나만</b> 쓰세요. ① 강우는 수평면 기준 값 그대로 넣고 아래 표의 cosθ를 침투율 함수로 입력, 또는 ② 아래 변환표의 q′(= q·cosθ)를 면유량에 넣고 침투율은 1. 둘 다 적용하면 cosθ가 두 번 곱해집니다.</p>
       <details class="cap"><summary>침투율 함수 입력용 각도–cosθ 표</summary><table><thead><tr><th>각도(°)</th><th>값 (cosθ)</th><th>비탈 경사</th></tr></thead><tbody><tr><td>0</td><td>1.000</td><td></td></tr><tr><td>10</td><td>0.985</td><td></td></tr><tr><td>20</td><td>0.940</td><td></td></tr><tr><td>26.6</td><td>0.894</td><td>1:2.0</td></tr><tr><td>30</td><td>0.866</td><td></td></tr><tr><td>33.7</td><td>0.832</td><td>1:1.5</td></tr><tr><td>40</td><td>0.766</td><td></td></tr><tr><td>45</td><td>0.707</td><td>1:1.0</td></tr><tr><td>50</td><td>0.643</td><td></td></tr><tr><td>60</td><td>0.500</td><td></td></tr><tr><td>70</td><td>0.342</td><td></td></tr><tr><td>80</td><td>0.174</td><td></td></tr><tr><td>90</td><td>0.000</td><td></td></tr></tbody></table><p>값은 수평 투영 기준(q′ = q·cosθ)의 계산값입니다. 실제 침투율(유출·표면 흐름 반영)을 정하는 것은 설계자 판단입니다.</p></details>
-      <div class="row"><button class="btn" id="pkg">보고서 패키지(준비 중) – 출시 알림 받기</button></div>
-      <p class="cap" id="pkgmsg" aria-live="polite" hidden>준비 중입니다. 관심 표시 감사합니다. 개인정보는 받지 않으며, 출시 소식은 블로그(gaianote.tistory.com)에 올립니다.</p>
       <div class="scroll" style="max-height:340px;overflow-y:auto"><table id="tc"></table></div>
     </div>
   </section>
@@ -441,6 +446,10 @@ function conv(){
   const rows=series();
   $('#tc').innerHTML=`<tr><th>Day</th><th>시간 (${u.t})</th><th>날짜</th><th>mm/day</th>${u.r!=='mm/day'?`<th>${u.r}</th>`:''}${c!=null?`<th>×cosθ (${u.r})</th>`:''}</tr>`+rows.map(x=>{const q=x.v==null?null:x.v*u.rk;
     return `<tr class="${x.i===st.res.imax?'on':''}"><td>${x.j}${x.tail?' (무강우)':''}</td><td>${x.j*u.tk}</td><td>${x.date}</td><td>${f1(x.v)}</td>${u.r!=='mm/day'?`<td>${q==null?'–':fv(q,u)}</td>`:''}${c!=null?`<td>${q==null?'–':fv(q*c,u)}</td>`:''}</tr>`}).join('');
+  $('#tselh').textContent=`적용 강우강도 · Day ${st.pos}`;
+  $('#tselc').textContent=`수평면 기준 ${u.r}${c!=null?`, θ=${th}° 반영값 함께`:''}. 해석 프로그램에 넣을 값입니다.`;
+  $('#tsel').innerHTML=`<tr><th>Day</th><th>날짜</th><th>${u.r}</th>${c!=null?`<th>×cosθ</th>`:''}</tr>`+rows.map(x=>{const q=x.v==null?null:x.v*u.rk;
+    return `<tr class="${x.i===st.res.imax?'on':''}"><td>${x.j}</td><td>${x.date.slice(5)}</td><td>${q==null?'–':fv(q,u)}</td>${c!=null?`<td>${q==null?'–':fv(q*c,u)}</td>`:''}</tr>`}).join('');
   st.rows=rows;st.cos=c;basis();
 }
 
@@ -685,6 +694,7 @@ $('#ctab').onclick=async()=>{const rows=tableRows();const tsv=rows.map(r=>r.join
   try{if(window.ClipboardItem&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([tsv],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})])}else{await navigator.clipboard.writeText(tsv)}
     flash(`표 ${rows.length-1}행을 복사했습니다. 엑셀이나 한글 표에 붙여 넣으세요.`)}
   catch(e){flash('이 브라우저에서는 복사가 막혀 있어 CSV를 내려받습니다.');$('#dcsv').click()}};
+$('#ctab2').onclick=()=>$('#ctab').click();
 $('#ccmp').onclick=async()=>{const b=()=>pngBlob('#f2',cmpTitle(),cmpCaption());try{if(!(window.ClipboardItem&&navigator.clipboard.write))throw 0;
     await navigator.clipboard.write([new ClipboardItem({'image/png':b()})]);flash('비교 그래프를 복사했습니다.')}
   catch(e){b().then(x=>save(`rain_${st.res.r.id}_compare.png`,x))}};
@@ -712,8 +722,7 @@ $('#cimg').onclick=async()=>{try{if(!(window.ClipboardItem&&navigator.clipboard.
 $('#dcsv').onclick=()=>{const lines=tableRows().map(r=>r.join(','));
   lines.push('','"'+caption().replace(/"/g,'""')+'"');
   save(`rain_${st.res.r.id}_D${st.pos}_${U().r.replace("/","")}.csv`,new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}))};
-$('#pkg').onclick=()=>{$('#pkgmsg').hidden=false;
-  gc('report-package-interest','보고서 패키지 출시 알림 클릭',true)};
+$('#wrep').onclick=()=>{gc('report-package-interest','Word 보고서 버튼 클릭',true);$('#rxgo').click()};
 $('#dcap').onclick=async()=>{try{await navigator.clipboard.writeText(caption());flash('출처 문구를 복사했습니다.')}catch(e){$('#msg').textContent=caption()}};
 
 $('#q').addEventListener('input',e=>{fillStations(e.target.value);load()});
@@ -725,8 +734,8 @@ $('#unit').addEventListener('change',()=>{try{localStorage.setItem('rainUnit',$(
 ['gtype','xax'].forEach(k=>{try{const v=localStorage.getItem('rain_'+k);if(v&&[...$('#'+k).options].some(o=>o.value===v))$('#'+k).value=v}catch(e){}
   $('#'+k).addEventListener('change',()=>{try{localStorage.setItem('rain_'+k,$('#'+k).value)}catch(e){}draw1();basis()})});
 const GT=()=>$('#gtype').value,XD=()=>$('#xax').value==='date';
-$('#pos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pos=+b.dataset.p;
-  document.querySelectorAll('#pos button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+document.querySelectorAll('.posseg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pos=+b.dataset.p;
+  document.querySelectorAll('.posseg button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.p===st.pos));render()}));
 $('#rain').innerHTML=[150,180,210,240,270,300,330].map(x=>{const y=210-(x-120)*140/240-8;return `<path d="M${x},50 V${y}" stroke="var(--s1)" stroke-width="2"/><path d="M${x-4},${y-7} L${x},${y} L${x+4},${y-7}" fill="none" stroke="var(--s1)" stroke-width="2"/>`}).join('');
 const ro=new ResizeObserver(()=>{if(st.res){draw1();draw2();draw3();draw4();draw5();kRender()}});ro.observe($('#f1'));ro.observe($('#f2'));ro.observe($('#f3'));ro.observe($('#f4'));ro.observe($('#f5'));ro.observe($('#f6'));
 // ---- 지도 ----
