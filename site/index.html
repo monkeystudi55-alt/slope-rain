@@ -2,48 +2,47 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: 설계 보고서에 들어갈 입력 강우를 뽑는 실무 도구
-   IDEA 엔지니어링 데이터시트: 지점 하나의 강우 기록에서 설계 입력값 한 장을 뽑아낸다
-   PICTURE 최대일을 품은 30일 일강수량 막대 (선택한 배치), 아래에 세 배치의 누적 곡선
-   COLOUR 흰 바탕, 코발트 제목띠 #1240e0, 막대 파랑 #257de0, 최대일 주황 #f47230, 세 창 파랑·주황·청록
-   TYPE Space Grotesk(숫자·제목) + Noto Sans KR(본문)
-   LAYOUT 노트북: 제목띠(지점·기간 입력) → 핵심 수치 줄 → 좌 2/3 막대그림, 우 1/3 세 창 비교표. 폰: 세로로 쌓음 */
-:root{color-scheme:light dark;--bd:#cfd4dc;--field:#ffffff;--chip:#eef0f4;--bg:#f5f6f8;--card:#ffffff;--panel:#f8f9fb;--ink:#111827;--sub:#424b5a;--line:#e3e6eb;--axis:#9aa1ad;--accent:#1d4ed8;--accent-ink:#ffffff;--s1:#257de0;--s2:#f47230;--s3:#00a37f;--warn:#7a4a00;--warnbg:#fff4dc}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#181b21;--panel:#1f232a;--ink:#eceff4;--sub:#aeb6c2;--line:#2e333c;--axis:#6b7380;--accent:#7aa2ff;--accent-ink:#0f1115;--s1:#4a95ee;--s2:#ff8a4c;--s3:#2bc59c;--warn:#ffcf7a;--warnbg:#3a2e14;--bd:#3a404a;--field:#11141a;--chip:#262a32}}
+/* 디자인: DESIGN.md (엔지니어링 도면 + 모눈종이) 를 이 앱에 맞춘 것
+   COLOUR 모눈 바탕 #fafafa, 구조는 검정, 강조는 주황 #ff5b29(큰 수치·최대일), 하이라이트는 연두 #f5ff80(선택 행·알림). 그 밖은 무채색
+   TYPE Geist(라틴) + Noto Sans KR(한글), 수치는 Geist Mono
+   SHAPE 카드 12px + 검정 테두리 + 5px 하드 그림자, 버튼은 알약형, 입력칸 4px
+   LAYOUT 노트북: 제목띠(지점·기간 입력) → 핵심 수치 줄 → 좌 2/3 막대그림, 우 1/3 적용 강우강도·비교표. 폰: 세로로 쌓음 */
+:root{color-scheme:light dark;--bd:#000000;--field:#fafafa;--chip:#ececec;--bg:#fafafa;--card:#fafafa;--panel:#f1f1f1;--ink:#000000;--sub:#5f5f5f;--line:#e0e0e0;--axis:#b3b3b3;--accent:#000000;--accent-ink:#fafafa;--s1:#242424;--s2:#ff5b29;--s3:#9a9a9a;--warn:#000000;--warnbg:#f5ff80;--hard:#000000;--shadowc:#000000;--hl:#f5ff80;--orange:#ff5b29;--grid:rgba(0,0,0,.05);--sans:"Geist","Noto Sans KR",system-ui,sans-serif;--mono:"Geist Mono","Noto Sans KR",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111111;--card:#1a1a1a;--panel:#222222;--ink:#fafafa;--sub:#b3b3b3;--line:#333333;--axis:#6c6c6c;--accent:#fafafa;--accent-ink:#000000;--s1:#d6d6d6;--s2:#ff6a3d;--s3:#7a7a7a;--warn:#000000;--warnbg:#f5ff80;--bd:#8a8a8a;--field:#111111;--chip:#2a2a2a;--hard:#fafafa;--shadowc:#3d3d3d;--hl:rgba(245,255,128,.16);--orange:#ff6a3d;--grid:rgba(255,255,255,.045)}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-text-size-adjust:100%}
 .band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 .strip{background:var(--card);border-bottom:1px solid var(--line);padding-block:22px 18px}
-.strip .kicker{display:inline-block;font:600 12px "Space Grotesk","Noto Sans KR",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
-.strip h1{font:700 clamp(24px,3.2vw,34px)/1.15 "Noto Sans KR","Space Grotesk",sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.strip .kicker{display:inline-block;font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.strip h1{font:700 clamp(24px,3.2vw,34px)/1.15 var(--sans);letter-spacing:-.02em;margin:0 0 6px}
 .strip p{margin:0;color:var(--sub);font-size:15px}
 .ctrl{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;margin-top:18px}
 .ctrl label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;color:var(--sub)}
-.ctrl input,.ctrl select{font:16px "Noto Sans KR",sans-serif;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink);min-height:42px}
+.ctrl input,.ctrl select{font:16px var(--sans);padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink);min-height:42px}
 .ctrl input:focus,.ctrl select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
 #q{width:min(240px,100%)}
 #stn{width:min(300px,100%)}
 .num{width:6.5em}
 .seg{display:inline-flex;background:var(--chip);border-radius:8px;padding:3px;gap:2px}
-.seg button{font:600 15px "Space Grotesk","Noto Sans KR",sans-serif;padding:7px 14px;border:0;border-radius:6px;background:transparent;color:var(--sub);cursor:pointer;min-height:36px}
+.seg button{font:600 15px var(--sans);padding:7px 14px;border:0;border-radius:6px;background:transparent;color:var(--sub);cursor:pointer;min-height:36px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 1px 2px rgba(17,24,39,.12)}
 .seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .notice{background:var(--warnbg);color:var(--warn);padding:10px 14px;border-radius:8px;margin-top:14px;font-size:14px}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:20px}
 .figs div{background:var(--card);padding:14px 16px}
-.figs b{display:block;font:700 clamp(24px,2.6vw,32px)/1.1 "Space Grotesk",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.figs b{display:block;font:700 clamp(24px,2.6vw,32px)/1.1 var(--mono);letter-spacing:-.02em;white-space:nowrap}
 .figs span{font-size:13.5px;color:var(--sub)}
 .main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;margin-top:24px}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
-h2{font:600 19px/1.3 "Space Grotesk","Noto Sans KR",sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+h2{font:600 19px/1.3 var(--sans);margin:0 0 4px;letter-spacing:-.01em}
 .cap{font-size:14px;color:var(--sub);margin:0 0 8px}
 .fig{position:relative;min-height:320px}
 .fig.sm{min-height:260px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:13px "Noto Sans KR",sans-serif;fill:var(--sub)}
+svg text{font:13px var(--sans);fill:var(--sub)}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;padding:6px 8px;border-radius:4px;white-space:nowrap;transform:translate(-50%,-110%)}
 .panel,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
 .scroll{overflow-x:auto}
@@ -57,7 +56,7 @@ tr.on td{font-weight:700}
 .sec{margin-top:36px;padding-bottom:8px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
-.btn{font:500 14px "Noto Sans KR",sans-serif;padding:9px 14px;border:1px solid var(--bd);background:var(--field);color:var(--ink);border-radius:8px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
+.btn{font:500 14px var(--sans);padding:9px 14px;border:1px solid var(--bd);background:var(--field);color:var(--ink);border-radius:8px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px}
 .btn:hover{border-color:var(--accent);color:var(--accent)}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .btn.pri:hover{background:#1e40af;color:#fff}
@@ -75,8 +74,8 @@ tr.on td{font-weight:700}
 .actions .opts{display:flex;flex-wrap:wrap;gap:8px 14px;margin-left:auto}
 .actions .opts label{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:center}
 
-.actions .opts select{font:16px "Noto Sans KR",sans-serif;padding:7px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink);min-height:40px}
-.actions .opts input{font:16px "Noto Sans KR",sans-serif;width:5.2em;padding:7px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink)}
+.actions .opts select{font:16px var(--sans);padding:7px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink);min-height:40px}
+.actions .opts input{font:16px var(--sans);width:5.2em;padding:7px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink)}
 #msg{margin:0;width:100%;font-size:14px;color:var(--accent)}
 #msg:empty{display:none}
 @media(max-width:600px){
@@ -97,7 +96,7 @@ tr.on td{font-weight:700}
 }
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .row label{font-size:14px;display:flex;gap:6px;align-items:center}
-.row input{font:16px "Noto Sans KR",sans-serif;width:5.5em;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink)}
+.row input{font:16px var(--sans);width:5.5em;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink)}
 .note{font-size:14px;color:var(--sub);max-width:70ch}
 .note li{margin-bottom:6px}
 .cosfig{margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
@@ -110,7 +109,7 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
 
 /* 지도 (Leaflet 필수 스타일만 인라인) */
 .leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-layer{position:absolute;left:0;top:0}
-.leaflet-container{overflow:hidden;background:#e9edf1;outline:0;font:12px "Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}
+.leaflet-container{overflow:hidden;background:#e9edf1;outline:0;font:12px var(--sans);-webkit-tap-highlight-color:transparent}
 .leaflet-container.leaflet-touch-zoom{touch-action:pan-x pan-y}.leaflet-container.leaflet-touch-drag{touch-action:none}.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom{touch-action:none}
 .leaflet-tile{user-select:none;visibility:hidden}.leaflet-tile-loaded{visibility:inherit}
 .leaflet-container img.leaflet-tile{max-width:none!important;max-height:none!important;width:256px;height:256px}
@@ -120,7 +119,7 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
 .leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}.leaflet-top{top:0}.leaflet-right{right:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}
 .leaflet-control{float:left;clear:both;pointer-events:auto;position:relative;z-index:800}.leaflet-right .leaflet-control{float:right;margin-right:10px}.leaflet-top .leaflet-control{margin-top:10px}.leaflet-left .leaflet-control{margin-left:10px}.leaflet-bottom .leaflet-control{margin-bottom:0}
 .leaflet-bar{border:1px solid #c8cdd4;border-radius:8px;overflow:hidden;background:#fff}.leaflet-bar a{display:block;width:32px;height:32px;line-height:32px;text-align:center;color:#111827;text-decoration:none;font:600 18px sans-serif;border-bottom:1px solid #e3e6eb}.leaflet-bar a:last-child{border-bottom:0}
-.leaflet-control-attribution{background:rgba(255,255,255,.85);font-size:11px;padding:0 6px;margin:0!important;color:#424b5a}.leaflet-control-attribution a{color:#1d4ed8}
+.leaflet-control-attribution{background:rgba(255,255,255,.85);font-size:11px;padding:0 6px;margin:0!important;color:#424b5a}.leaflet-control-attribution a{color:#000}
 .leaflet-tooltip{position:absolute;padding:3px 7px;background:#fff;border:1px solid #c8cdd4;border-radius:6px;white-space:nowrap;font-size:12px;color:#111827;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .leaflet-interactive{cursor:pointer}.leaflet-grab{cursor:grab}.leaflet-dragging .leaflet-grab{cursor:grabbing}
 #mapsec[hidden]{display:none}
@@ -133,10 +132,45 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
 .near .tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:5px;background:var(--warnbg);color:var(--warn);margin-left:4px}
 .near .btn{min-height:36px;padding:6px 12px;flex:none}
 .coord{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.coord input{font:16px "Noto Sans KR",sans-serif;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink);width:min(260px,100%)}
+.coord input{font:16px var(--sans);padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink);width:min(260px,100%)}
 .posseg button{white-space:nowrap}@media(max-width:560px){.card .posseg{flex:1 1 100%}}
 .tsel{max-height:300px;overflow-y:auto}.tsel table td,.tsel table th{padding-top:3px;padding-bottom:3px}.tsel th{position:sticky;top:0;background:var(--card)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
+
+/* ---- 도면 테마 (DESIGN.md) ---- */
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+.strip{background:var(--card);border-bottom:1px solid var(--hard)}
+.strip .kicker{font:500 12px var(--mono);letter-spacing:.1em;color:var(--ink)}
+.strip h1{font-family:var(--sans);font-weight:700;letter-spacing:-.03em;color:var(--orange)}
+h2{font-family:var(--sans);font-weight:600;letter-spacing:-.02em}
+.panel,.card,.actions{background:var(--card);border:1px solid var(--hard);border-radius:12px;box-shadow:5px 5px 0 var(--shadowc)}
+.figs{background:var(--hard);border:1px solid var(--hard);box-shadow:5px 5px 0 var(--shadowc)}
+.figs b{font-family:var(--mono);font-weight:700;letter-spacing:-.02em;color:var(--orange)}
+.figs span{font-family:var(--mono);font-size:13px}
+.btn{font:600 14px var(--sans);border:1.5px solid var(--hard);background:transparent;color:var(--ink);border-radius:9999px;transition:transform .08s,box-shadow .08s}
+.btn:hover{border-color:var(--hard);color:var(--ink);transform:translate(-1px,-1px);box-shadow:2px 2px 0 var(--shadowc)}
+.btn.pri,.btn.pri:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.5;transform:none;box-shadow:none}
+.seg{background:transparent;border:1px solid var(--hard);border-radius:9999px}
+.seg button{font-family:var(--mono);font-weight:500;border-radius:9999px;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--orange)}
+.ctrl input,.ctrl select,.actions .opts select,.actions .opts input,.row input,.coord input{border-radius:4px;border:1px solid var(--bd);background:var(--field)}
+.ctrl input:focus,.ctrl select:focus{outline:2px solid var(--hard);outline-offset:0;border-color:var(--hard)}
+::placeholder{color:#b3b3b3}
+.notice{background:var(--warnbg);color:var(--warn);border-radius:4px}
+td{font-family:var(--mono);font-size:13.5px}
+th{font-family:var(--sans)}
+tr.on td{background:var(--hl)}
+.repx{border:1px solid var(--hard);border-radius:12px}
+.basis{background:var(--panel);border:1px dashed var(--axis);border-radius:12px}
+#msg{color:var(--ink);font-family:var(--mono)}
+#tplist code,#tplsec code{font-family:var(--mono);background:transparent;border:1px solid var(--hard);border-radius:9999px;padding:0 7px}
+#tplist .tag,.near .tag{border-radius:9999px;font-family:var(--mono);color:#000}
+.sw{border-radius:9999px}
+svg text{font-family:var(--sans)}
+#map{border:1px solid var(--hard);border-radius:12px}
+.cosfig{border:1px solid var(--line);border-radius:12px}
 </style>
 
 <header class="strip band"><div class="wrap">
@@ -161,7 +195,7 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
     <div class="coord"><input id="xy" placeholder="위도, 경도 (예: 37.5665, 126.9780)" inputmode="decimal"><button class="btn" id="xygo" type="button">위치 찍기</button></div>
     <div class="mapgrid">
       <div><div id="map" role="application" aria-label="관측소 지도"></div>
-        <div class="legend"><span><i style="background:#1d4ed8"></i>관측 50년 이상</span><span><i style="background:#f47230"></i>50년 미만</span><span><i style="background:#111827;border-radius:2px"></i>설계 대상지</span></div></div>
+        <div class="legend"><span><i style="background:#242424"></i>관측 50년 이상</span><span><i style="background:#ff5b29"></i>50년 미만</span><span><i style="background:#111827;border-radius:2px"></i>설계 대상지</span></div></div>
       <div><h2 style="font-size:17px">가까운 관측소</h2><p class="cap" id="nearcap">지도를 눌러 대상지를 찍어 주세요.</p><ul class="near" id="near"></ul>
         <div class="row" id="nearact" hidden><button class="btn" id="cphrase" type="button">보고서 문구 복사</button></div><p class="cap" id="phrase"></p></div>
     </div>
@@ -665,7 +699,7 @@ function caption(){const {r,imax,vmax,date,span,i0,i1}=st.res;
 function save(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2e3);
   flash(`${name} 파일을 내려받았습니다.`)}
 /* 내보내는 그림은 화면 테마와 상관없이 항상 밝은 색 */
-const LIGHT={bd:'#cfd4dc',field:'#ffffff',chip:'#eef0f4',bg:'#f5f6f8',card:'#ffffff',panel:'#f8f9fb',ink:'#111827',sub:'#424b5a',line:'#e3e6eb',axis:'#9aa1ad',accent:'#1d4ed8',s1:'#257de0',s2:'#f47230',s3:'#00a37f',warn:'#7a4a00',warnbg:'#fff4dc'};
+const LIGHT={bd:'#000000',field:'#ffffff',chip:'#ececec',bg:'#ffffff',card:'#ffffff',panel:'#f1f1f1',ink:'#000000',sub:'#4a4a4a',line:'#e0e0e0',axis:'#b3b3b3',accent:'#000000',s1:'#242424',s2:'#ff5b29',s3:'#9a9a9a',hard:'#000000',orange:'#ff5b29',hl:'#f5ff80',warn:'#7a4a00',warnbg:'#fff4dc'};
 function svgText(sel,title,cap,extra){const svg=$(sel+' svg').cloneNode(true);const cs={getPropertyValue:k=>LIGHT[k.slice(2)]||''};
   let inner=svg.innerHTML.replace(/&nbsp;/g,'&#160;').replace(/var\(--([a-z0-9]+)\)/g,(m,k)=>cs.getPropertyValue('--'+k).trim()||'#888');
   const W=+svg.getAttribute('viewBox').split(' ')[2];let H=+svg.getAttribute('viewBox').split(' ')[3];
@@ -789,8 +823,8 @@ async function openMap(){
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);
   MAP.list=st.meta.stations.filter(s=>MAP.meta.stations[s.id]).map(s=>({...s,...MAP.meta.stations[s.id],yrs:yrsOf(s)}));
   const cells=voronoi(MAP.list.map(s=>[s.lat,s.lon]),[123.5,32.8,132,39]);
-  cells.forEach(c=>{if(c.length>2)L.polygon(c,{color:'#1d4ed8',weight:1,opacity:.35,fill:false,interactive:false}).addTo(m)});
-  MAP.mk={};MAP.list.forEach(s=>{const short=s.yrs<50;MAP.mk[s.id]=L.circleMarker([s.lat,s.lon],{radius:6,color:'#fff',weight:2,fillColor:short?'#f47230':'#1d4ed8',fillOpacity:1}).addTo(m)
+  cells.forEach(c=>{if(c.length>2)L.polygon(c,{color:'#000',weight:1,opacity:.3,fill:false,interactive:false}).addTo(m)});
+  MAP.mk={};MAP.list.forEach(s=>{const short=s.yrs<50;MAP.mk[s.id]=L.circleMarker([s.lat,s.lon],{radius:6,color:'#fff',weight:2,fillColor:short?'#ff5b29':'#242424',fillOpacity:1}).addTo(m)
     .bindTooltip(`${s.id} ${esc(s.name)} · 해발 ${s.alt} m · ${s.first?s.first.slice(0,4):'?'}~`).on('click',()=>pick(s.id))});
   m.on('click',e=>setTarget(e.latlng.lat,e.latlng.lng));
   try{const t=JSON.parse(localStorage.getItem('rainTarget')||'null');if(t)setTarget(t[0],t[1],true)}catch(e){}
