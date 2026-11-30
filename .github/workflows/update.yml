@@ -53,6 +53,7 @@ jobs:
           cp -r site/data _site/data
           cp -r site/data-sample _site/data-sample
           [ -d site/data-ref ] && cp -r site/data-ref _site/data-ref || true
+          for f in robots.txt sitemap.xml og.png; do [ -f site/$f ] && cp site/$f _site/$f; done; true
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

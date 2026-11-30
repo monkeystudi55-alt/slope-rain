@@ -1,4 +1,21 @@
-<title>비탈면 침투해석 강우자료</title>
+<title>비탈면 침투해석 강우자료 | 50년 최대 일강수량으로 30일 강우 만들기 (기상청 ASOS)</title>
+<meta name="description" content="기상청 ASOS 일강수량에서 과거 50년 관측 최대 일강수량을 찾아 도로설계요령(2020) 7.6.1 기준 30일 강우를 만들고, 침투해석용 강우강도 표(m/day, m/hr, m/s), 그래프, Word 보고서로 내보냅니다. 무료, 설치 없음.">
+<meta name="keywords" content="비탈면 침투해석, 강우강도, 강우조건, 도로설계요령 7.6.1, 50년 최대 일강수량, 30일 강우, 기상청 ASOS, SoilWorks 강우 함수, 사면안정 우기">
+<link rel="canonical" href="https://monkeystudi55-alt.github.io/slope-rain/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="비탈면 침투해석 강우자료">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="비탈면 침투해석 강우자료: 50년 최대 일강수량으로 30일 강우 만들기">
+<meta property="og:description" content="기상청 ASOS 일강수량에서 과거 50년 관측 최대 일강수량을 찾아 도로설계요령(2020) 7.6.1 기준 30일 강우를 만들고, 침투해석용 강우강도 표(m/day, m/hr, m/s), 그래프, Word 보고서로 내보냅니다. 무료, 설치 없음.">
+<meta property="og:url" content="https://monkeystudi55-alt.github.io/slope-rain/">
+<meta property="og:image" content="https://monkeystudi55-alt.github.io/slope-rain/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- 검색엔진 소유확인: 받은 코드를 content에 넣고 주석을 푼다 -->
+<!-- <meta name="naver-site-verification" content="네이버_서치어드바이저_코드"> -->
+<!-- <meta name="google-site-verification" content="구글_서치콘솔_코드"> -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"비탈면 침투해석 강우자료","url":"https://monkeystudi55-alt.github.io/slope-rain/","description":"기상청 ASOS 일강수량에서 과거 50년 관측 최대 일강수량을 찾아 도로설계요령(2020) 7.6.1 기준 30일 강우를 만들고, 침투해석용 강우강도 표(m/day, m/hr, m/s), 그래프, Word 보고서로 내보냅니다. 무료, 설치 없음.","applicationCategory":"EngineeringApplication","operatingSystem":"Web browser","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -171,6 +188,8 @@ tr.on td{background:var(--hl)}
 svg text{font-family:var(--sans)}
 #map{border:1px solid var(--hard);border-radius:12px}
 .cosfig{border:1px solid var(--line);border-radius:12px}
+h3{font:600 17px/1.35 var(--sans);letter-spacing:-.02em;margin:22px 0 6px}
+ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:12px}.faq dd{margin:4px 0 0}
 </style>
 
 <header class="strip band"><div class="wrap">
@@ -377,6 +396,28 @@ svg text{font-family:var(--sans)}
     <div class="fig sm" id="f3"></div>
   </section>
 
+  <section class="sec" id="about">
+    <h2>비탈면 침투해석 강우조건을 만드는 순서</h2>
+    <p class="cap">도로·철도 깎기 비탈면이나 쌓기 비탈면의 우기 안정해석에서 강우 침투를 고려할 때 넣는 강우조건을 기상청 관측자료로 만드는 도구입니다. 설치 없이 브라우저에서 동작하고 무료입니다.</p>
+    <ol class="note">
+      <li><b>관측소 고르기</b>: 지점명·지점번호로 찾거나 "지도에서 가까운 관측소 찾기"로 대상지에서 가까운 기상청 종관기상관측(ASOS) 지점을 고릅니다.</li>
+      <li><b>관측 최대 일강수량 찾기</b>: 조회 기간(기본 50년)의 일강수량에서 가장 큰 값과 그 날짜를 자동으로 찾습니다.</li>
+      <li><b>30일 강우 만들기</b>: 최대일을 30일 창의 Day 1, Day 15, Day 30에 둔 세 경우를 만들고 30일 합계와 선행강우를 비교합니다. 기본은 Day 15입니다.</li>
+      <li><b>해석 입력값 만들기</b>: 단위(m/day, m/hr, m/s, mm/day)를 고르면 해석 프로그램의 강우 함수에 붙여 넣을 [시간, 강우강도] 표가 나옵니다. 경사각을 넣으면 경사면 기준 q·cosθ도 함께 냅니다.</li>
+      <li><b>보고서로 내보내기</b>: 표 복사, CSV, 그래프 PNG·SVG, 보고서 근거 문구, Word 보고서로 내보냅니다. 회사 보고서 양식(.docx)에 {관측소}, {그림1} 같은 자리표시자를 적어 두면 그 자리를 채워 줍니다.</li>
+    </ol>
+    <h3>자주 묻는 것</h3>
+    <dl class="note faq">
+      <dt>근거 기준은 무엇인가요?</dt>
+      <dd>한국도로공사 「도로설계요령」(2020) 제2권 토공 및 배수, 5편 토공, 7.6.1 안전율 (4)항(158쪽)입니다. 강우 침투를 고려한 해석에서 최근 50년 동안 해당 지역의 일 최대강우량이 발생한 시점을 기점으로 1개월 동안의 지속시간을 강우조건으로 입력하도록 합니다.</dd>
+      <dt>50년 빈도 확률강우량과 같은 값인가요?</dt>
+      <dd>아닙니다. 이 도구의 기본값은 실제로 관측된 가장 큰 일강수량입니다. 재현기간별 확률강우량(WAMIS 지역빈도해석)과의 비교 그래프와, KDS 11 70 05에 따른 확률강우 조건은 위 참고 카드에서 따로 볼 수 있습니다.</dd>
+      <dt>자료는 언제 갱신되나요?</dt>
+      <dd>기상청 ASOS 일자료를 매일 12시 30분(한국시간)에 받아 갱신합니다.</dd>
+      <dt>입력한 값이나 보고서 양식이 서버로 가나요?</dt>
+      <dd>아닙니다. 계산, 그래프, Word 파일 만들기와 양식 채우기는 모두 브라우저 안에서 처리합니다.</dd>
+    </dl>
+  </section>
   <section class="sec">
     <h2>쓰는 방법과 한계</h2>
     <ul class="note">
