@@ -192,6 +192,10 @@ h3{font:600 17px/1.35 var(--sans);letter-spacing:-.02em;margin:22px 0 6px}
 ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:12px}.faq dd{margin:4px 0 0}
 .lastnote{font:400 12px var(--mono);color:var(--sub);position:absolute;left:0;top:100%;margin-top:3px;white-space:nowrap}.ctrl label:has(.lastnote){position:relative}.ctrl{padding-bottom:14px}
 @media(max-width:600px){.lastnote{position:static;white-space:normal;margin-top:0}.ctrl{padding-bottom:0}}
+.posrow{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.posn{font:500 15px var(--mono);width:5.2em;min-height:40px;padding:6px 10px;border:1.5px solid var(--hard);border-radius:9999px;background:transparent;color:var(--ink);text-align:center}
+.posn.on{background:var(--accent);color:var(--accent-ink)}.posn::placeholder{color:var(--sub)}
+@media(max-width:600px){.posrow{display:flex}.posrow .seg{flex:1}}@media(max-width:560px){.card .posrow{flex:1 1 100%}}
 </style>
 
 <header class="strip band"><div class="wrap">
@@ -204,7 +208,7 @@ ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:1
     <label>지점<select id="stn"></select></label>
     <label>조회 기간(년)<input id="yrs" class="num" type="number" min="10" max="120" value="50"></label>
     <label>기준 종료일<input id="endd" type="date"><span class="lastnote" id="lastnote" title="기상청 ASOS 일자료는 다음 날 오전 11시 이후 공개되고, 이 사이트는 매일 12시 30분(한국시간)쯤 갱신합니다. 그래서 고를 수 있는 마지막 날은 보통 어제, 갱신 전에는 그저께입니다."></span></label>
-    <label>최대일 위치<span class="seg posseg" id="pos" role="group" aria-label="최대일 위치"><button data-p="1" aria-pressed="false">Day 1</button><button data-p="15" aria-pressed="true">Day 15</button><button data-p="30" aria-pressed="false">Day 30</button></span></label>
+    <label>최대일 위치<span class="posrow"><span class="seg posseg" id="pos" role="group" aria-label="최대일 위치"><button data-p="1" aria-pressed="false">Day 1</button><button data-p="15" aria-pressed="true">Day 15</button><button data-p="30" aria-pressed="false">Day 30</button></span><input class="posn" type="number" min="1" max="30" step="1" placeholder="직접" title="최대일을 30일 창의 몇째 날에 둘지 직접 입력 (1~30)" aria-label="최대일 위치 직접 입력 (Day 1~30)"></span></label>
   </div>
   <div id="synth" class="notice" hidden>가상 자료로 동작 중입니다. 지점과 값은 모두 난수로 만든 것이며 실제 관측값이 아닙니다. 인증키를 넣고 자료를 받으면 실제 기상청 자료로 바뀝니다.</div>
 </div></header>
@@ -255,6 +259,7 @@ ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:1
         <option value="date">날짜 (2025-07-01)</option>
       </select></label>
       <label>경사각 θ (°)<input id="th" type="number" min="0" max="80" step="0.1" placeholder="예: 33.7"></label>
+      <label title="30일 창 앞쪽에 실측 일강수량을 더 붙입니다">앞 선행 추가 (일)<input id="lead" type="number" min="0" max="60" value="0"></label>
       <label>뒤 무강우 (일)<input id="tail" type="number" min="0" max="60" value="0"></label>
     </div>
     <p id="msg" aria-live="polite"></p>
@@ -263,7 +268,7 @@ ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:1
 
   <div class="main">
     <section class="card">
-      <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><h2 id="t1" style="margin:0">30일 일강수량</h2><span class="seg posseg" role="group" aria-label="최대일 위치"><button data-p="1" aria-pressed="false">Day 1</button><button data-p="15" aria-pressed="true">Day 15</button><button data-p="30" aria-pressed="false">Day 30</button></span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><h2 id="t1" style="margin:0">30일 일강수량</h2><span class="posrow"><span class="seg posseg" role="group" aria-label="최대일 위치"><button data-p="1" aria-pressed="false">Day 1</button><button data-p="15" aria-pressed="true">Day 15</button><button data-p="30" aria-pressed="false">Day 30</button></span><input class="posn" type="number" min="1" max="30" step="1" placeholder="직접" title="최대일을 30일 창의 몇째 날에 둘지 직접 입력 (1~30)" aria-label="최대일 위치 직접 입력 (Day 1~30)"></span></div>
       <p class="cap" id="c1"></p>
       <div class="fig" id="f1"></div>
     </section>
@@ -404,7 +409,7 @@ ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:1
     <ol class="note">
       <li><b>관측소 고르기</b>: 지점명·지점번호로 찾거나 "지도에서 가까운 관측소 찾기"로 대상지에서 가까운 기상청 종관기상관측(ASOS) 지점을 고릅니다.</li>
       <li><b>관측 최대 일강수량 찾기</b>: 조회 기간(기본 50년)의 일강수량에서 가장 큰 값과 그 날짜를 자동으로 찾습니다.</li>
-      <li><b>30일 강우 만들기</b>: 최대일을 30일 창의 Day 1, Day 15, Day 30에 둔 세 경우를 만들고 30일 합계와 선행강우를 비교합니다. 기본은 Day 15입니다.</li>
+      <li><b>30일 강우 만들기</b>: 최대일을 30일 창의 Day 1, Day 15, Day 30에 둔 세 경우를 만들고 30일 합계와 선행강우를 비교합니다. 기본은 Day 15이고, 옆 칸에 숫자를 넣으면 Day 1~30 중 원하는 날로 직접 정할 수 있습니다. "앞 선행 추가"에 일수를 넣으면 30일 창 앞에 실측 일강수량을 더 붙입니다.</li>
       <li><b>해석 입력값 만들기</b>: 단위(m/day, m/hr, m/s, mm/day)를 고르면 해석 프로그램의 강우 함수에 붙여 넣을 [시간, 강우강도] 표가 나옵니다. 경사각을 넣으면 경사면 기준 q·cosθ도 함께 냅니다.</li>
       <li><b>보고서로 내보내기</b>: 표 복사, CSV, 그래프 PNG·SVG, 보고서 근거 문구, Word 보고서로 내보냅니다. 회사 보고서 양식(.docx)에 {관측소}, {그림1} 같은 자리표시자를 적어 두면 그 자리를 채워 줍니다.</li>
     </ol>
@@ -457,6 +462,9 @@ const U=()=>UNITS[$('#unit').value]||UNITS.d_mday;
 const fv=(v,u)=>v===0?'0':u.r==='m/s'?v.toExponential(4):String(Number(v.toPrecision(6)));
 const ft=t=>t===0?'0':Math.abs(t)<1e-3?Number(t.toPrecision(3)).toExponential():String(Number(t.toPrecision(3)));
 const COL={1:'var(--s1)',15:'var(--s2)',30:'var(--s3)'};
+const colOf=q=>COL[q]||'var(--ink)';
+const posList=()=>POS.includes(st.pos)?POS:[...POS,st.pos].sort((a,b)=>a-b);
+const LEAD=()=>Math.max(0,Math.min(60,Math.round(+$('#lead').value||0)));
 const MAP={};
 const st={base:'data',meta:null,rec:null,pos:15,cache:{}};
 
@@ -515,11 +523,12 @@ function calc(){
   const idx=[];for(let i=i0;i<=i1;i++)if(rn[i]!=null)idx.push(i);
   idx.sort((a,b)=>rn[b]-rn[a]);const top=[];
   for(const i of idx){if(top.every(j=>Math.abs(i-j)>3))top.push(i);if(top.length===5)break}
-  st.res={r,imax,vmax,date,W,ante,top,yrs,span,i0,i1};
+  st.res={r,imax,vmax,date,W,ante,top,yrs,span,i0,i1,win};
   render();
 }
 
 function render(){
+  posList().forEach(q=>{if(!st.res.W[q])st.res.W[q]=st.res.win(q)});
   const {r,imax,vmax,date,W,ante,top,span,i0,i1}=st.res,p=st.pos,cw=W[p];
   const a29=ante(29);
   $('#figs').innerHTML=[
@@ -528,11 +537,12 @@ function render(){
     [`${f1(cw.tot)} mm`,`30일 합계 (최대일 Day ${p})`],
     [`${f1(a29.s)} mm`,'최대일 직전 29일 실제 누적'],
   ].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
-  $('#t1').textContent=`30일 일강수량, 최대일 Day ${p}`;
+  const ld=LEAD(),ls=ld?st.res.date(cw.d[0].i-ld):cw.d[0].date;
+  $('#t1').textContent=ld?`${ld+30}일 일강수량 (선행 ${ld}일 + 30일), 최대일 Day ${p}`:`30일 일강수량, 최대일 Day ${p}`;
   $('#ctab').lastChild.textContent=`표 복사 · Day ${p}`;$('#cimg').lastChild.textContent=`그래프 복사 · Day ${p}`;
-  $('#c1').textContent=`${r.id} ${r.name} · ${cw.d[0].date} ~ ${cw.d[29].date} · 조회 기간 ${date(i0)} ~ ${date(i1)}`;
-  $('#tw').innerHTML='<tr><th>배치</th><th>30일 합계</th><th>최대일 전</th><th>최대일 후</th><th>결측</th></tr>'+POS.map(q=>{const x=W[q];
-    return `<tr class="${q===p?'on':''}"><td><span class="sw" style="background:${COL[q]}"></span>Day ${q}</td><td>${f1(x.tot)}</td><td>${f1(x.bef)}</td><td>${f1(x.aft)}</td><td>${x.m}일</td></tr>`}).join('');
+  $('#c1').textContent=`${r.id} ${r.name} · ${ls} ~ ${cw.d[29].date}${ld?` (30일 창 ${cw.d[0].date}부터)`:''} · 조회 기간 ${date(i0)} ~ ${date(i1)}`;
+  $('#tw').innerHTML='<tr><th>배치</th><th>30일 합계</th><th>최대일 전</th><th>최대일 후</th><th>결측</th></tr>'+posList().map(q=>{const x=W[q];
+    return `<tr class="${q===p?'on':''}"><td><span class="sw" style="background:${colOf(q)}"></span>Day ${q}</td><td>${f1(x.tot)}</td><td>${f1(x.bef)}</td><td>${f1(x.aft)}</td><td>${x.m}일</td></tr>`}).join('');
   $('#ta').innerHTML='<tr><th>최대일 직전</th><th>누적 강우(mm)</th><th>결측</th></tr>'+[7,14,29].map(k=>{const x=ante(k);return `<tr><td>${k}일</td><td>${f1(x.s)}</td><td>${x.m}일</td></tr>`}).join('');
   $('#tt').innerHTML='<tr><th>순위</th><th>날짜</th><th>일강수량(mm)</th></tr>'+top.map((i,k)=>`<tr><td>${k+1}</td><td>${date(i)}</td><td>${f1(r.rn[i])}</td></tr>`).join('');
   conv();draw1();draw2();refRender();
@@ -540,16 +550,18 @@ function render(){
 
 function series(){
   const cw=st.res.W[st.pos],n=Math.max(0,Math.min(60,+$('#tail').value||0));
-  const out=cw.d.map(x=>({...x,tail:false}));
+  const ld=LEAD(),rn=st.res.r.rn,s0=cw.d[0].i,out=[];
+  for(let k=ld;k>=1;k--){const i=s0-k;out.push({j:ld-k+1,i,date:st.res.date(i),v:(i<0||i>=rn.length)?null:rn[i],lead:true,tail:false})}
+  cw.d.forEach(x=>out.push({...x,j:x.j+ld,tail:false}));
   const last=toD(cw.d[29].date);
-  for(let k=1;k<=n;k++)out.push({j:30+k,date:iso(last+k*DAY),v:0,tail:true});
+  for(let k=1;k<=n;k++)out.push({j:ld+30+k,date:iso(last+k*DAY),v:0,tail:true});
   return out;
 }
 function conv(){
   const th=parseFloat($('#th').value),c=isNaN(th)?null:Math.cos(th*Math.PI/180),u=U();
   const rows=series();
   $('#tc').innerHTML=`<tr><th>Day</th><th>시간 (${u.t})</th><th>날짜</th><th>mm/day</th>${u.r!=='mm/day'?`<th>${u.r}</th>`:''}${c!=null?`<th>×cosθ (${u.r})</th>`:''}</tr>`+rows.map(x=>{const q=x.v==null?null:x.v*u.rk;
-    return `<tr class="${x.i===st.res.imax?'on':''}"><td>${x.j}${x.tail?' (무강우)':''}</td><td>${x.j*u.tk}</td><td>${x.date}</td><td>${f1(x.v)}</td>${u.r!=='mm/day'?`<td>${q==null?'–':fv(q,u)}</td>`:''}${c!=null?`<td>${q==null?'–':fv(q*c,u)}</td>`:''}</tr>`}).join('');
+    return `<tr class="${x.i===st.res.imax?'on':''}"><td>${x.j}${x.tail?' (무강우)':x.lead?' (선행 추가)':''}</td><td>${x.j*u.tk}</td><td>${x.date}</td><td>${f1(x.v)}</td>${u.r!=='mm/day'?`<td>${q==null?'–':fv(q,u)}</td>`:''}${c!=null?`<td>${q==null?'–':fv(q*c,u)}</td>`:''}</tr>`}).join('');
   $('#tselh').textContent=`적용 강우강도 · Day ${st.pos}`;
   $('#tselc').textContent=`수평면 기준 ${u.r}${c!=null?`, θ=${th}° 반영값 함께`:''}. 해석 프로그램에 넣을 값입니다.`;
   $('#tsel').innerHTML=`<tr><th>Day</th><th>날짜</th><th>${u.r}</th>${c!=null?`<th>×cosθ</th>`:''}</tr>`+rows.map(x=>{const q=x.v==null?null:x.v*u.rk;
@@ -581,8 +593,9 @@ function draw1(){
   s+=`<text x="${L}" y="14" text-anchor="start">${u.r}</text>`;
   if(gt==='both'){s+=ticks(cmx).map(t=>`<text x="${Wd-R+6}" y="${yc(t)+4}" text-anchor="start" style="fill:var(--s2)">${ft(t)}</text>`).join('');s+=`<text x="${Wd-R+6}" y="14" text-anchor="start" style="fill:var(--s2)">누적 ${lu}</text>`}
   const jm=rows.findIndex(x=>x.i===st.res.imax)+1;
+  {const ld=rows.filter(x=>x.lead).length;if(ld){const xx=L+ld*bw;s+=`<line x1="${xx}" x2="${xx}" y1="${T}" y2="${H-B}" stroke="var(--sub)" stroke-dasharray="4 4"/>`+lab(xx+4,T+12,'start','30일 창',null,Wd)}}
   rows.forEach((x,k)=>{const X=L+k*bw+Math.max(1,bw*.12),w=Math.max(1,bw*.76),isMax=x.i===st.res.imax;
-    if(gt!=='line'&&x.v>0){const r=Math.min(3,w/2),h=Math.max(1,H-B-y(x.v*u.rk));s+=`<path d="M${X},${H-B}v${-h+r}q0,${-r} ${r},${-r}h${w-2*r}q${r},0 ${r},${r}v${h-r}z" fill="${isMax?'var(--s2)':x.tail?'var(--axis)':'var(--s1)'}"${gt==='both'?' opacity=".85"':''}/>`}
+    if(gt!=='line'&&x.v>0){const r=Math.min(3,w/2),h=Math.max(1,H-B-y(x.v*u.rk));s+=`<path d="M${X},${H-B}v${-h+r}q0,${-r} ${r},${-r}h${w-2*r}q${r},0 ${r},${r}v${h-r}z" fill="${isMax?'var(--s2)':x.tail?'var(--axis)':'var(--s1)'}"${x.lead&&!isMax?' fill-opacity=".45"':''}${gt==='both'?' opacity=".85"':''}/>`}
     if(x.v==null)s+=`<text x="${X+w/2}" y="${H-B-4}" text-anchor="middle">×</text>`;
     s+=`<rect x="${L+k*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent" data-k="${k}"/>`});
   if(gt==='line'){let seg=[],d='';rows.forEach((x,k)=>{if(x.v==null){if(seg.length)d+='M'+seg.join('L');seg=[];return}seg.push(cxk(k)+','+y(x.v*u.rk))});if(seg.length)d+='M'+seg.join('L');
@@ -604,18 +617,18 @@ function draw1(){
 function draw2(){
   const box=$('#f2');const Wd=box.clientWidth,H=box.clientHeight;if(!Wd)return;
   const L=40,R=Wd<520?100:112,T=16,B=36,W=st.res.W,nar=Wd<520;
-  const cum=POS.map(p=>{let c=0;return W[p].d.map(x=>c+=x.v||0)});
+  const PL=posList();const cum=PL.map(p=>{let c=0;return W[p].d.map(x=>c+=x.v||0)});
   const mx=niceMax(Math.max(...cum.map(a=>a[29])));
   const X=j=>L+(Wd-L-R)*(j/29),Y=v=>T+(H-T-B)*(1-v/mx);
   let s=`<svg viewBox="0 0 ${Wd} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="세 배치의 누적 강우 곡선">`;
   s+=ticks(mx).map(t=>`<line x1="${L}" x2="${Wd-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(t)+4}" text-anchor="end">${t}</text>`).join('');
   [1,5,10,15,20,25,30].forEach(j=>{s+=`<text x="${X(j-1)}" y="${H-B+16}" text-anchor="middle">${j}</text>`});
   s+=`<line x1="${L}" x2="${Wd-R}" y1="${H-B}" y2="${H-B}" stroke="var(--axis)"/>`;
-  const ends=POS.map((p,k)=>({p,y:Y(cum[k][29])})).sort((a,b)=>a.y-b.y);
+  const ends=PL.map((p,k)=>({p,y:Y(cum[k][29])})).sort((a,b)=>a.y-b.y);
   for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<16)ends[k].y=ends[k-1].y+16;
-  POS.forEach((p,k)=>{const on=p===st.pos;
-    s+=`<polyline fill="none" stroke="${COL[p]}" stroke-width="${on?3:2}" stroke-linejoin="round" opacity="${on?1:.75}" points="${cum[k].map((v,j)=>X(j)+','+Y(v)).join(' ')}"/>`;
-    s+=`<circle cx="${X(p-1)}" cy="${Y(cum[k][p-1])}" r="4.5" fill="${COL[p]}" stroke="var(--card)" stroke-width="2"/>`;
+  PL.forEach((p,k)=>{const on=p===st.pos;
+    s+=`<polyline fill="none" stroke="${colOf(p)}"${COL[p]?'':' stroke-dasharray="5 4"'} stroke-width="${on?3:2}" stroke-linejoin="round" opacity="${on?1:.75}" points="${cum[k].map((v,j)=>X(j)+','+Y(v)).join(' ')}"/>`;
+    s+=`<circle cx="${X(p-1)}" cy="${Y(cum[k][p-1])}" r="4.5" fill="${colOf(p)}" stroke="var(--card)" stroke-width="2"/>`;
     const e=ends.find(x=>x.p===p);s+=`<text x="${X(29)+8}" y="${e.y+4}" style="fill:var(--ink)">Day ${p} · ${Math.round(cum[k][29])}</text>`});
   s+=`<text x="${(L+Wd-R)/2}" y="${H-4}" text-anchor="middle">Day · 점은 최대일</text></svg>`;
   box.innerHTML=s;
@@ -738,7 +751,7 @@ function refRender(){
   basis();draw3();draw4();draw5();kRender();
 }
 function caption(){const {r,imax,vmax,date,span,i0,i1}=st.res;
-  return `자료: 기상청 지상(종관, ASOS) 일자료, 공공데이터포털(공공누리 제1유형). 지점 ${r.id} ${r.name}, 조회 기간 ${date(i0)}~${date(i1)}(약 ${Math.round(span)}년). 과거 관측 최대 일강수량 ${f1(vmax)} mm(${date(imax)})를 30일 창의 Day ${st.pos}에 배치. 단위 ${U().t} · ${U().r}.`+(st.meta.synthetic?' [가상 자료]':'')}
+  return `자료: 기상청 지상(종관, ASOS) 일자료, 공공데이터포털(공공누리 제1유형). 지점 ${r.id} ${r.name}, 조회 기간 ${date(i0)}~${date(i1)}(약 ${Math.round(span)}년). 과거 관측 최대 일강수량 ${f1(vmax)} mm(${date(imax)})를 30일 창의 Day ${st.pos}에 배치${LEAD()?`, 앞에 실측 선행강우 ${LEAD()}일 추가`:''}. 단위 ${U().t} · ${U().r}.`+(st.meta.synthetic?' [가상 자료]':'')}
 function save(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2e3);
   flash(`${name} 파일을 내려받았습니다.`)}
 /* 내보내는 그림은 화면 테마와 상관없이 항상 밝은 색 */
@@ -775,8 +788,10 @@ function basisParas(){if(!st.res)return[];const {r,imax,vmax,date,W,span,i0,i1}=
   const tl=tail>0?` 강우 종료 후 ${tail}일의 무강우 기간을 이어 붙여 지하수위의 지연 상승과 소산 과정을 함께 확인하였다.`:'';
   out.push(p===1?`최대일을 30일 강우의 첫날(Day 1)에 두어 ${rng}의 강우를 적용하였다. 해석 초기에 최대강우(${mm(vmax)}/day)가 작용하고 이후 29일간의 실측 후속강우 ${mm(cw.aft)}가 이어지는 조건으로, 최대강우 뒤 후속강우에 의한 지하수위 상승의 지속 영향을 검토하기 위한 배치이다. 최대일 이전의 선행강우는 포함되지 않으므로 초기 지하수위와 함수비 조건은 별도로 설정하였다.${tl}`
     :p===15?`최대일을 30일 강우의 가운데(Day 15)에 두어 ${rng}의 강우를 적용하였다. 최대일 전 14일간의 실측 선행강우 ${mm(cw.bef)}가 먼저 내린 뒤 최대강우(${mm(vmax)}/day)가 작용하고, 이후 15일간의 후속강우 ${mm(cw.aft)}까지 이어지는 조건으로, 선행강우의 영향과 최대강우 이후의 지연 응답을 함께 반영하기 위한 배치이다.${tl}`
+    :p!==30?`최대일을 30일 강우의 ${p}일째(Day ${p})에 두어 ${rng}의 강우를 적용하였다. 최대일 전 ${p-1}일간의 실측 선행강우 ${mm(cw.bef)}가 먼저 내린 뒤 최대강우(${mm(vmax)}/day)가 작용하고, 이후 ${30-p}일간의 후속강우 ${mm(cw.aft)}까지 이어지는 조건이다.${tl}`
     :`최대일을 30일 강우의 마지막 날(Day 30)에 두어 ${rng}의 강우를 적용하였다. 최대일 직전 29일간의 실측 선행강우 ${mm(cw.bef)}를 모두 반영한 뒤 최대강우(${mm(vmax)}/day)가 작용하는 조건으로, 선행강우의 영향을 가장 크게 보는 배치이다.${tail>0?tl:' 강우 종료 시점이 최대일과 같으므로, 최대강우 이후 지하수위의 지연 상승은 이 조건에 포함되지 않는다.'}`);
-  out.push(`최대일 위치에 따른 30일 누적 강우는 Day 1 배치 ${mm(W[1].tot)}, Day 15 배치 ${mm(W[15].tot)}, Day 30 배치 ${mm(W[30].tot)}이며, 본 검토에서는 Day ${p} 배치(30일 누적 ${mm(cw.tot)})를 적용하였다.`+(()=>{const mxp=[1,15,30].reduce((a,b)=>W[b].tot>W[a].tot?b:a,1);return mxp!==p?` 30일 누적 강우는 Day ${mxp} 배치가 가장 크므로, 배치에 따른 안전율 차이는 Day ${mxp} 배치에 대한 추가 해석으로 확인할 필요가 있다.`:''})()+(cw.m?` 이 기간에 결측 ${cw.m}일이 있어 0 mm로 처리하였다.`:''));
+  {const ld=LEAD();if(ld){const sr=series().filter(x=>x.lead),sm=sr.reduce((a,x)=>a+(x.v||0),0);out.push(`30일 강우 앞에 ${sr[0].date}~${sr[sr.length-1].date}의 실측 일강수량 ${ld}일(합계 ${mm(sm)})을 선행강우로 추가하여, 총 ${ld+30}일의 강우를 해석에 적용하였다. 따라서 최대일은 해석 시작 후 ${ld+p}일째에 해당한다.`)}}
+  out.push(`최대일 위치에 따른 30일 누적 강우는 Day 1 배치 ${mm(W[1].tot)}, Day 15 배치 ${mm(W[15].tot)}, Day 30 배치 ${mm(W[30].tot)}${POS.includes(p)?'':`, 직접 지정한 Day ${p} 배치 ${mm(cw.tot)}`}이며, 본 검토에서는 Day ${p} 배치(30일 누적 ${mm(cw.tot)})를 적용하였다.`+(()=>{const mxp=[1,15,30].reduce((a,b)=>W[b].tot>W[a].tot?b:a,1);return mxp!==p?` 30일 누적 강우는 Day ${mxp} 배치가 가장 크므로, 배치에 따른 안전율 차이는 Day ${mxp} 배치에 대한 추가 해석으로 확인할 필요가 있다.`:''})()+(cw.m?` 이 기간에 결측 ${cw.m}일이 있어 0 mm로 처리하였다.`:''));
   const ex=u.r==='mm/day'?'':` (1 mm/day = ${fv(u.rk,u)} ${u.r})`;
   out.push(`해석 프로그램에는 단면 모델의 길이 단위에 맞춰 일강수량을 ${u.r}${ex}로 환산하고, 각 날의 끝 시각(${u.t}) 대 강우강도의 함수로 입력하였다.`+(c!=null?` 비탈면 경사(θ = ${th}°)를 고려하여 수평면 기준 강우강도에 cosθ(= ${c.toFixed(3)})를 곱한 값을 비탈면 면유량으로 적용하였으며, 침투율 함수에는 경사 보정을 중복 적용하지 않았다.`:''));
   const R=st.ref,cur=R&&R.stations.find(x=>x.code===st.refPick),P=cur&&R.prob[String(cur.code)],p50=P&&P[50]&&P[50][0];
@@ -789,14 +804,14 @@ function basis(){const el=$('#basis');if(!el||!st.res)return;el.innerHTML=basisP
   $('#figcap').innerHTML=[`그림 ○. 침투해석 적용 강우(${r.name} ${r.id}, 최대일 Day ${st.pos}, ${u.r}) — 일강수량 ${gt}그래프`,`그림 ○. 최대일 위치별 30일 누적 강우 비교(${r.name} ${r.id})`,`표 ○. 침투해석 강우강도 입력값(시간 ${u.t}, 강우강도 ${u.r})`,`표 ○. 최대일 위치별 30일 강우량 비교`].map(x=>`<li>${esc(x)}</li>`).join('')}
 $('#cbasis').onclick=async()=>{const ps=basisParas(),txt=ps.join('\n\n'),html=ps.map(x=>`<p>${esc(x)}</p>`).join('');
   try{if(window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([txt],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})])}else await navigator.clipboard.writeText(txt);flash('근거 문구를 복사했습니다.')}catch(e){try{await navigator.clipboard.writeText(txt);flash('근거 문구를 복사했습니다.')}catch(e2){flash('복사하지 못했습니다. 문구를 직접 선택해 복사해 주세요.')}}};
-function caseTitle(){const {r}=st.res,u=U();return `${r.id} ${r.name} · 30일 일강수량 (최대일 Day ${st.pos}) · ${u.r}`}
+function caseTitle(){const {r}=st.res,u=U();return `${r.id} ${r.name} · ${LEAD()?`${LEAD()+30}일 일강수량 (선행 ${LEAD()}일 + 30일, 최대일 Day ${st.pos})`:`30일 일강수량 (최대일 Day ${st.pos})`} · ${u.r}`}
 function cmpTitle(){const {r}=st.res;return `${r.id} ${r.name} · 최대일 위치별 30일 누적 강우 비교 (mm)`}
 function cmpCaption(){const {r,imax,vmax,date,span,i0,i1}=st.res;return `자료: 기상청 지상(종관, ASOS) 일자료, 공공데이터포털(공공누리 제1유형). 지점 ${r.id} ${r.name}, 조회 기간 ${date(i0)}~${date(i1)}(약 ${Math.round(span)}년). 관측 최대 일강수량 ${f1(vmax)} mm(${date(imax)})를 30일 창의 Day 1, 15, 30에 둔 세 경우의 누적 강우.`+(st.meta.synthetic?' [가상 자료]':'')}
 $('#dsvg').onclick=()=>save(`rain_${st.res.r.id}_${st.pos}.svg`,new Blob([svgText('#f1',caseTitle(),caption(),extra1()).t],{type:'image/svg+xml'}));
 function pngBlob(sel='#f1',title=caseTitle(),cap=caption(),extra=sel==='#f1'?extra1():null){return new Promise((res,rej)=>{const {t,W,H}=svgText(sel,title,cap,extra);const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.scale(2,2);g.drawImage(img,0,0);c.toBlob(b=>b?res(b):rej(new Error('png')),'image/png')};img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t)})}
 $('#dpng').onclick=()=>pngBlob().then(b=>save(`rain_${st.res.r.id}_${st.pos}.png`,b));
 function tableRows(){const c=st.cos,u=U();const head=[`time (${u.t})`,`rain (${u.r})`].concat(c!=null?[`rain×cosθ (${u.r})`]:[],['날짜','원자료 (mm/day)','누적 (mm)','Day']);let cm=0;
-  return [head].concat(st.rows.map(x=>{const q=x.v==null?'':x.v*u.rk;return [x.j*u.tk,q===''?'':fv(q,u)].concat(c!=null?[q===''?'':fv(q*c,u)]:[],[x.date,x.v==null?'':x.v,Number((cm+=x.v||0).toFixed(1)),x.j+(x.tail?' (무강우)':'')])}))}
+  return [head].concat(st.rows.map(x=>{const q=x.v==null?'':x.v*u.rk;return [x.j*u.tk,q===''?'':fv(q,u)].concat(c!=null?[q===''?'':fv(q*c,u)]:[],[x.date,x.v==null?'':x.v,Number((cm+=x.v||0).toFixed(1)),x.j+(x.tail?' (무강우)':x.lead?' (선행 추가)':'')])}))}
 function flash(t){const m=$('#msg');m.textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>m.textContent='',4000)}
 $('#ctab').onclick=async()=>{const rows=tableRows();const tsv=rows.map(r=>r.join('\t')).join('\n')+'\n\n'+caption();
   const html='<table>'+rows.map((r,k)=>'<tr>'+r.map(v=>k?`<td>${esc(v)}</td>`:`<th>${esc(v)}</th>`).join('')+'</tr>').join('')+'</table><p>'+esc(caption())+'</p>';
@@ -843,8 +858,14 @@ $('#unit').addEventListener('change',()=>{try{localStorage.setItem('rainUnit',$(
 ['gtype','xax'].forEach(k=>{try{const v=localStorage.getItem('rain_'+k);if(v&&[...$('#'+k).options].some(o=>o.value===v))$('#'+k).value=v}catch(e){}
   $('#'+k).addEventListener('change',()=>{try{localStorage.setItem('rain_'+k,$('#'+k).value)}catch(e){}draw1();basis()})});
 const GT=()=>$('#gtype').value,XD=()=>$('#xax').value==='date';
-document.querySelectorAll('.posseg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pos=+b.dataset.p;
-  document.querySelectorAll('.posseg button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.p===st.pos));render()}));
+function setPos(p){p=Math.max(1,Math.min(30,Math.round(p)||15));st.pos=p;
+  document.querySelectorAll('.posseg button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.p===p));
+  document.querySelectorAll('.posn').forEach(x=>{if(document.activeElement!==x)x.value=POS.includes(p)?'':p;x.classList.toggle('on',!POS.includes(p))});
+  try{localStorage.setItem('rain_pos',p)}catch(e){}if(st.res)render()}
+document.querySelectorAll('.posseg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setPos(+b.dataset.p)}));
+document.querySelectorAll('.posn').forEach(x=>{x.addEventListener('change',()=>{if(x.value!=='')setPos(+x.value)});x.addEventListener('keydown',e=>{if(e.key==='Enter'&&x.value!=='')setPos(+x.value)})});
+$('#lead').addEventListener('input',()=>{if(st.res)render()});
+try{const v=+localStorage.getItem('rain_pos');if(v>=1&&v<=30&&v!==15)setPos(v)}catch(e){}
 $('#rain').innerHTML=[150,180,210,240,270,300,330].map(x=>{const y=210-(x-120)*140/240-8;return `<path d="M${x},50 V${y}" stroke="var(--s1)" stroke-width="2"/><path d="M${x-4},${y-7} L${x},${y} L${x+4},${y-7}" fill="none" stroke="var(--s1)" stroke-width="2"/>`}).join('');
 const ro=new ResizeObserver(()=>{if(st.res){draw1();draw2();draw3();draw4();draw5();kRender()}});ro.observe($('#f1'));ro.observe($('#f2'));ro.observe($('#f3'));ro.observe($('#f4'));ro.observe($('#f5'));ro.observe($('#f6'));
 // ---- 지도 ----
@@ -940,9 +961,9 @@ async function buildReport(){const {r,W,imax,vmax,date}=st.res,p=st.pos,cw=W[p],
   body+=WH('1.2 적용 강우',2);
   paras.filter(x=>!isStn(x)&&!isRef(x)&&!isSyn(x)&&!x.startsWith('해석 프로그램에는')).forEach(x=>body+=WP(x,{ind:1}));
   body+=WCAPT(`표 ${++tab}. 최대일 위치별 30일 강우량 (${r.name}, 단위 mm)`);
-  body+=WTBL(['배치','30일 기간','최대일 전','최대일','최대일 후','30일 합계'],POS.map(q=>[`Day ${q}${q===p?' (적용)':''}`,`${W[q].d[0].date} ~ ${W[q].d[29].date}`,f1(W[q].bef),f1(vmax),f1(W[q].aft),f1(W[q].tot)]),[1500,2700,1300,1100,1300,1400],k=>POS[k]===p);
+  body+=WTBL(['배치','30일 기간','최대일 전','최대일','최대일 후','30일 합계'],posList().map(q=>[`Day ${q}${q===p?' (적용)':''}`,`${W[q].d[0].date} ~ ${W[q].d[29].date}`,f1(W[q].bef),f1(vmax),f1(W[q].aft),f1(W[q].tot)]),[1500,2700,1300,1100,1300,1400],k=>posList()[k]===p);
   const gt={bar:'일강수량 막대',line:'일강수량 꺾은선',both:'일강수량 막대와 누적 강우'}[GT()];
-  await addImg('#f1',extra1(),15,`침투해석 적용 강우 (${r.name} ${r.id}, 최대일 Day ${p}, ${gt}${GT()==='both'?'':', 아래 누적 강우'}, ${u.r})`);
+  await addImg('#f1',extra1(),15,`침투해석 적용 강우 (${r.name} ${r.id}, 최대일 Day ${p}${LEAD()?`, 선행 ${LEAD()}일 추가`:''}, ${gt}${GT()==='both'?'':', 아래 누적 강우'}, ${u.r})`);
   if($('#rx_cmp').checked)await addImg('#f2',null,15,`최대일 위치별 30일 누적 강우 비교 (${r.name} ${r.id}, mm, 점은 최대일)`);
   body+=WH('1.3 해석 입력값',2);
   const ip=paras.find(x=>x.startsWith('해석 프로그램에는'));if(ip)body+=WP(ip,{ind:1});
@@ -981,7 +1002,7 @@ async function tplValues(){const {r,W,imax,vmax,date,span,i0,i1}=st.res,p=st.pos
   const T={관측소:`${r.name}(${r.id})`,관측소명:r.name,지점번호:String(r.id),조회기간:`${date(i0)} ~ ${date(i1)}`,자료연수:String(Math.round(span)),최대일강수량:f1(vmax),최대일:date(imax),배치:`Day ${p}`,
     적용기간:`${cw.d[0].date} ~ ${cw.d[29].date}`,'30일합계':f1(cw.tot),선행강우:f1(cw.bef),단위:u.r,시간단위:u.t,최대강우강도:fv(vmax*u.rk,u),경사각:isNaN(th)?'-':String(th),
     관측소선정문구:sp||`침투해석 강우조건에는 기상청 종관기상관측(ASOS) ${r.name} 관측소(지점번호 ${r.id})의 일강수량 자료를 적용하였다.`,입력값문구:paras.find(isIn)||'',확률빈도:pc?retTxt(pc.ret):'-',
-    그림1설명:`침투해석 적용 강우 (${r.name} ${r.id}, 최대일 Day ${p}, ${gt}${GT()==='both'?'':', 아래 누적 강우'}, ${u.r})`,그림2설명:`최대일 위치별 30일 누적 강우 비교 (${r.name} ${r.id}, mm, 점은 최대일)`,
+    그림1설명:`침투해석 적용 강우 (${r.name} ${r.id}, 최대일 Day ${p}${LEAD()?`, 선행 ${LEAD()}일 추가`:''}, ${gt}${GT()==='both'?'':', 아래 누적 강우'}, ${u.r})`,그림2설명:`최대일 위치별 30일 누적 강우 비교 (${r.name} ${r.id}, mm, 점은 최대일)`,
     그림3설명:pc?`관측 최대 일강수량과 재현기간별 24시간 확률강우량 비교 (${pc.cur.name}, WAMIS 지역빈도해석)`:'-',그림4설명:k?`확률강우 조건 (${k.c.cur.name}, ${k.T}년 빈도 ${k.D}시간 ${k.P.toFixed(1)} mm, ${u.r})`:'-'};
   const rows=series(),half=Math.ceil(rows.length/2),f4=v=>v===0?'0':u.r==='m/s'?v.toExponential(3):String(Number(v.toPrecision(4))),q=x=>x.v==null?'-':f4(x.v*u.rk),qc=x=>x.v==null||c==null?'-':f4(x.v*u.rk*c);
   const one=x=>x?[x.j,x.date,q(x)].concat(c!=null?[qc(x)]:[]):['','',''].concat(c!=null?['']:[]);
@@ -989,7 +1010,7 @@ async function tplValues(){const {r,W,imax,vmax,date,span,i0,i1}=st.res,p=st.pos
   const src=['한국도로공사, 「도로설계요령」(2020) 제2권 토공 및 배수, 5편 토공, 7.6.1 안전율 (4)항, 158쪽.',`기상청, 지상(종관, ASOS) 일자료 조회서비스, 공공데이터포털(공공누리 제1유형). ${r.name}(${r.id}), ${date(i0)}~${date(i1)}.`];
   if(sp)src.push('기상청 기상자료개방포털, 지점정보(관측소 위경도·해발고도).');if(pc)src.push('환경부 한강홍수통제소, 국가수자원관리종합정보시스템(WAMIS), 확률강우량(지역빈도해석).');
   const B={근거문구:{paras:paras.filter(x=>!isStn(x)&&!isRef(x)&&!isSyn(x)&&!isIn(x)).concat(st.meta.synthetic?['[가상 자료로 만든 예시입니다. 실제 관측값이 아닙니다.]']:[])},
-    배치비교표:{xml:WTBL(['배치','30일 기간','최대일 전','최대일','최대일 후','30일 합계'],POS.map(q=>[`Day ${q}${q===p?' (적용)':''}`,`${W[q].d[0].date} ~ ${W[q].d[29].date}`,f1(W[q].bef),f1(vmax),f1(W[q].aft),f1(W[q].tot)]),[1500,2700,1300,1100,1300,1400],k=>POS[k]===p)},
+    배치비교표:{xml:WTBL(['배치','30일 기간','최대일 전','최대일','최대일 후','30일 합계'],posList().map(q=>[`Day ${q}${q===p?' (적용)':''}`,`${W[q].d[0].date} ~ ${W[q].d[29].date}`,f1(W[q].bef),f1(vmax),f1(W[q].aft),f1(W[q].tot)]),[1500,2700,1300,1100,1300,1400],k=>posList()[k]===p)},
     입력값표:{xml:WTBL(hd.concat(hd),Array.from({length:half},(_,k)=>one(rows[k]).concat(one(rows[k+half]))),ws.concat(ws),k=>rows[k]&&rows[k].i===imax||rows[k+half]&&rows[k+half].i===imax)},
     인근관측소표:MAP.near&&MAP.near[0]&&MAP.near[0].s.id===r.id?{xml:WTBL(['순위','지점번호','관측소','거리 (km)','해발 (m)','관측 시작','실제 자료 (년)'],MAP.near.map((x,i)=>[i+1,x.s.id,x.s.name,x.d.toFixed(1),x.s.alt,x.s.first?x.s.first.slice(0,4):'-',Math.floor(x.s.yrs)]),[800,1100,1300,1200,1200,1300,1500],k=>k===0)}:{paras:['(지도에서 대상지를 찍지 않아 인근 관측소 표가 없습니다.)']},
     그림1:{img:['#f1',extra1(),15]},그림2:{img:['#f2',null,15]},그림3:pc?{img:['#f3',null,15]}:{paras:['(이 관측소는 확률강우량 비교 자료가 없습니다.)']},그림4:k?{img:['#f6',null,14]}:{paras:['(대안 조건 그래프를 만들 자료가 없습니다.)']},
