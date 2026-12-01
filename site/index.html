@@ -190,6 +190,7 @@ svg text{font-family:var(--sans)}
 .cosfig{border:1px solid var(--line);border-radius:12px}
 h3{font:600 17px/1.35 var(--sans);letter-spacing:-.02em;margin:22px 0 6px}
 ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:12px}.faq dd{margin:4px 0 0}
+.lastnote{font:400 12px var(--mono);color:var(--sub)}
 </style>
 
 <header class="strip band"><div class="wrap">
@@ -201,7 +202,7 @@ ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:1
     <label>지점 찾기<input id="q" type="search" placeholder="지점명, 관서, 번호" autocomplete="off"></label>
     <label>지점<select id="stn"></select></label>
     <label>조회 기간(년)<input id="yrs" class="num" type="number" min="10" max="120" value="50"></label>
-    <label>기준 종료일<input id="endd" type="date"></label>
+    <label>기준 종료일<input id="endd" type="date"><span class="lastnote" id="lastnote" title="기상청 ASOS 일자료는 다음 날 오전 11시 이후 공개되고, 이 사이트는 매일 12시 30분(한국시간)쯤 갱신합니다. 그래서 고를 수 있는 마지막 날은 보통 어제, 갱신 전에는 그저께입니다."></span></label>
     <label>최대일 위치<span class="seg posseg" id="pos" role="group" aria-label="최대일 위치"><button data-p="1" aria-pressed="false">Day 1</button><button data-p="15" aria-pressed="true">Day 15</button><button data-p="30" aria-pressed="false">Day 30</button></span></label>
   </div>
   <div id="synth" class="notice" hidden>가상 자료로 동작 중입니다. 지점과 값은 모두 난수로 만든 것이며 실제 관측값이 아닙니다. 인증키를 넣고 자료를 받으면 실제 기상청 자료로 바뀝니다.</div>
@@ -413,7 +414,7 @@ ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:1
       <dt>50년 빈도 확률강우량과 같은 값인가요?</dt>
       <dd>아닙니다. 이 도구의 기본값은 실제로 관측된 가장 큰 일강수량입니다. 재현기간별 확률강우량(WAMIS 지역빈도해석)과의 비교 그래프와, KDS 11 70 05에 따른 확률강우 조건은 위 참고 카드에서 따로 볼 수 있습니다.</dd>
       <dt>자료는 언제 갱신되나요?</dt>
-      <dd>기상청 ASOS 일자료를 매일 12시 30분(한국시간)에 받아 갱신합니다.</dd>
+      <dd>기상청 ASOS 일자료를 매일 12시 30분(한국시간)쯤 받아 갱신합니다. 기상청은 하루 자료를 다음 날 오전 11시 이후 공개하므로, 고를 수 있는 마지막 날은 보통 어제이고 그날 갱신 전에는 그저께입니다. 기준 종료일 아래에 최신 자료 날짜가 나옵니다.</dd>
       <dt>입력한 값이나 보고서 양식이 서버로 가나요?</dt>
       <dd>아닙니다. 계산, 그래프, Word 파일 만들기와 양식 채우기는 모두 브라우저 안에서 처리합니다.</dd>
     </dl>
@@ -484,7 +485,7 @@ function fillStations(q){
 async function load(){
   const id=$('#stn').value;if(!id)return;
   st.rec=st.cache[id]||(st.cache[id]=await getJSON(`${st.base}/stn/${id}.json`));
-  $('#endd').max=st.rec.last;$('#endd').min=st.rec.first;
+  $('#endd').max=st.rec.last;$('#endd').min=st.rec.first;{const [y,m,d]=st.rec.last.split('-');$('#lastnote').textContent=`최신 자료 ${+m}월 ${+d}일까지 (매일 12:30 갱신)`}
   if(!$('#endd').value||$('#endd').value>st.rec.last||$('#endd').value<st.rec.first)$('#endd').value=st.rec.last;
   calc();
 }
