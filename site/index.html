@@ -190,7 +190,8 @@ svg text{font-family:var(--sans)}
 .cosfig{border:1px solid var(--line);border-radius:12px}
 h3{font:600 17px/1.35 var(--sans);letter-spacing:-.02em;margin:22px 0 6px}
 ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:12px}.faq dd{margin:4px 0 0}
-.lastnote{font:400 12px var(--mono);color:var(--sub)}
+.lastnote{font:400 12px var(--mono);color:var(--sub);position:absolute;left:0;top:100%;margin-top:3px;white-space:nowrap}.ctrl label:has(.lastnote){position:relative}.ctrl{padding-bottom:14px}
+@media(max-width:600px){.lastnote{position:static;white-space:normal;margin-top:0}.ctrl{padding-bottom:0}}
 </style>
 
 <header class="strip band"><div class="wrap">
