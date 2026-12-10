@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://monkeystudi55-alt.github.io/slope-rain/sitemap.xml
+Sitemap: https://tools.geoenghub.com/slope-rain/sitemap.xml
