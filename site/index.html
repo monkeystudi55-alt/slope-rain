@@ -202,8 +202,13 @@ ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:1
 .posrow .posn.on{background:var(--accent);color:var(--accent-ink)}.posrow .posn::placeholder{color:var(--sub)}
 @media(max-width:600px){.posrow{display:flex}.posrow .seg{flex:1}}@media(max-width:560px){.card .posrow{flex:1 1 100%}}
 @media(min-width:1001px){header .ctrl{gap:12px 10px}header #q{width:170px}header #stn{width:150px}header .posseg button{padding:7px 10px}}
+/* 작업대 공통 상단 바 (지진계수 페이지와 같은 모양) */
+.top{border-bottom:1px solid var(--hard);background:var(--bg)}
+.top .wrap{padding-block:10px;display:flex;gap:16px;align-items:center;font-size:14px;color:var(--ink)}
+.top a{text-decoration:none;color:var(--ink)}.top a:hover{text-decoration:underline}.top b{font-weight:600}
 </style>
 
+<nav class="top band" aria-label="사이트 위치"><div class="wrap"><a href="/"><b>엔지니어의 작업대</b></a><span aria-hidden="true">/</span><span>비탈면 침투해석 강우자료</span></div></nav>
 <header class="strip band"><div class="wrap">
   <span class="kicker">Slope seepage · Rainfall input</span>
   <h1>비탈면 침투해석 강우자료</h1>
