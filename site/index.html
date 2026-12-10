@@ -154,6 +154,10 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-block:16px 28px;
 .near .tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:5px;background:var(--warnbg);color:var(--warn);margin-left:4px}
 .near .btn{min-height:36px;padding:6px 12px;flex:none}
 .coord{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.coord+.coord{margin-top:8px}
+#addr{width:min(360px,100%)}
+.cands{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;align-items:center;font-size:13px;color:var(--sub)}.cands[hidden]{display:none}
+.cands button{font:13px var(--sans);padding:4px 10px;border:1px solid var(--bd);border-radius:9999px;background:var(--field);color:var(--ink);cursor:pointer}.cands button:hover{border-color:var(--accent);color:var(--accent)}.cands button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
 .coord input{font:16px var(--sans);padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink);width:min(260px,100%)}
 .posseg button{white-space:nowrap}@media(max-width:560px){.card .posseg{flex:1 1 100%}}
 .tsel{max-height:300px;overflow-y:auto}.tsel table td,.tsel table th{padding-top:3px;padding-bottom:3px}.tsel th{position:sticky;top:0;background:var(--card)}
@@ -214,7 +218,7 @@ ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:1
   <h1>비탈면 침투해석 강우자료</h1>
   <p>과거 50년 관측 최대 일강수량을 찾아 30일 강우를 만들고, 최대일 위치 세 가지를 비교합니다.</p>
   <div class="ctrl">
-    <button class="btn" id="mapbtn" type="button" style="align-self:end" title="지도에서 설계 대상지와 가까운 관측소 찾기">지도에서 관측소 찾기</button>
+    <button class="btn" id="mapbtn" type="button" style="align-self:end" title="주소나 지도로 설계 대상지를 찍고 가까운 관측소 찾기">주소·지도로 관측소 찾기</button>
     <label>지점 찾기<input id="q" type="search" placeholder="지점명, 관서, 번호" autocomplete="off"></label>
     <label>지점<select id="stn"></select></label>
     <label>조회 기간(년)<input id="yrs" class="num" type="number" min="10" max="120" value="50"></label>
@@ -227,7 +231,9 @@ ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:1
 <main class="band"><div class="wrap">
   <section class="sec card" id="mapsec" hidden style="margin-top:20px">
     <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><h2 style="margin:0">가까운 관측소 찾기</h2><button class="btn" id="mapclose" type="button">닫기</button></div>
-    <p class="cap">지도에서 설계 대상지를 누르거나 좌표를 넣으면 가까운 ASOS 관측소를 거리순으로 보여 줍니다. 옅은 선은 티센망(각 관측소가 가장 가까운 영역)입니다.</p>
+    <p class="cap">주소를 넣거나 지도에서 설계 대상지를 누르거나 좌표를 넣으면 가까운 ASOS 관측소를 거리순으로 보여 줍니다. 옅은 선은 티센망(각 관측소가 가장 가까운 영역)입니다.</p>
+    <div class="coord"><input id="addr" type="search" placeholder="주소 (예: 경남 거창군 거창읍, 대관령면)" autocomplete="off" enterkeyhint="search"><button class="btn" id="addrgo" type="button">주소로 찾기</button></div>
+    <div class="cands" id="addrres" hidden></div>
     <div class="coord"><input id="xy" placeholder="위도, 경도 (예: 37.5665, 126.9780)" inputmode="decimal"><button class="btn" id="xygo" type="button">위치 찍기</button></div>
     <div class="mapgrid">
       <div><div id="map" role="application" aria-label="관측소 지도"></div>
@@ -898,7 +904,7 @@ async function openMap(){
   $('#mapsec').hidden=false;$('#mapsec').scrollIntoView({behavior:'smooth',block:'start'});
   if(MAP.m){MAP.m.invalidateSize();return}
   try{if(!MAP.meta)MAP.meta=await getJSON(st.base+'/stations_meta.json');await loadLeaflet()}catch(e){$('#nearcap').textContent='지도를 열지 못했습니다: '+e.message;return}
-  $('#metasrc').textContent='관측소 위치: '+MAP.meta.source+' 지도: © OpenStreetMap 기여자.';
+  $('#metasrc').textContent='관측소 위치: '+MAP.meta.source+' 지도: © OpenStreetMap 기여자. 주소 찾기: 통계청 SGIS 행정동 경계(공공누리 제1유형)를 가공한 vuski/admdongkor(CC BY 4.0)의 읍면동 대표점, 번지 검색은 OpenStreetMap Nominatim.';
   const m=MAP.m=L.map('map',{zoomControl:true,attributionControl:true}).setView([36.3,127.8],7);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);
   MAP.list=st.meta.stations.filter(s=>MAP.meta.stations[s.id]).map(s=>({...s,...MAP.meta.stations[s.id],yrs:yrsOf(s)}));
@@ -911,7 +917,7 @@ async function openMap(){
   mapSync();
 }
 function mapSync(){if(!MAP.mk)return;const id=+$('#stn').value;Object.entries(MAP.mk).forEach(([k,c])=>c.setStyle({radius:+k===id?9:6,color:+k===id?'#111827':'#fff'}))}
-function setTarget(la,lo,quiet){la=+la.toFixed(5);lo=+lo.toFixed(5);MAP.t=[la,lo];
+function setTarget(la,lo,quiet,addr){la=+la.toFixed(5);lo=+lo.toFixed(5);MAP.t=[la,lo];MAP.addr=addr&&addr.level!=='sgg'?addr.label:null;
   if(MAP.tm)MAP.tm.setLatLng([la,lo]);else MAP.tm=L.circleMarker([la,lo],{radius:8,color:'#fff',weight:3,fillColor:'#111827',fillOpacity:1}).addTo(MAP.m);
   try{localStorage.setItem('rainTarget',JSON.stringify(MAP.t))}catch(e){}
   $('#xy').value=`${la}, ${lo}`;
@@ -920,10 +926,66 @@ function setTarget(la,lo,quiet){la=+la.toFixed(5);lo=+lo.toFixed(5);MAP.t=[la,lo
   $('#nearcap').textContent=`대상지 ${la}, ${lo}에서 가까운 순서입니다. 첫 번째가 티센망 기준 관측소입니다.`;
   $('#near').innerHTML=near.map((x,i)=>`<li><div><b>${i+1}. ${x.s.id} ${esc(x.s.name)}</b>${x.s.yrs<50?'<span class="tag">50년 미만</span>':''}<div class="meta">${x.d.toFixed(1)} km · 해발 ${x.s.alt} m · ${x.s.first?x.s.first.slice(0,4):'?'}년부터, 실제 자료 약 ${Math.floor(x.s.yrs)}년</div></div><button class="btn" data-id="${x.s.id}" type="button">이 지점 보기</button></li>`).join('');
   $('#near').querySelectorAll('button').forEach(b=>b.onclick=()=>pick(+b.dataset.id));
-  const n=near[0];MAP.phrase=`설계 대상지(위도 ${la}, 경도 ${lo})는 티센망 기준 기상청 ${n.s.name} 관측소(지점번호 ${n.s.id}, 해발 ${n.s.alt} m) 영역에 속하며, 대상지와의 직선거리는 약 ${n.d.toFixed(1)} km입니다. 같은 관측소의 ${n.s.first?n.s.first.slice(0,4):'?'}년 이후 일강수량 자료를 적용하였습니다.`;
+  const n=near[0];MAP.phrase=`설계 대상지(${MAP.addr?MAP.addr+' 부근, ':''}위도 ${la}, 경도 ${lo})는 티센망 기준 기상청 ${n.s.name} 관측소(지점번호 ${n.s.id}, 해발 ${n.s.alt} m) 영역에 속하며, 대상지와의 직선거리는 약 ${n.d.toFixed(1)} km입니다. 같은 관측소의 ${n.s.first?n.s.first.slice(0,4):'?'}년 이후 일강수량 자료를 적용하였습니다.`;
   $('#phrase').textContent=MAP.phrase;$('#nearact').hidden=false;basis();
   if(!quiet)MAP.m.panTo([la,lo]);
 }
+/* ---- 주소로 위치 찾기 (읍면동 대표점 색인, 서버 전송 없음) + 선택: OpenStreetMap 번지 검색 ---- */
+const ADDR=(()=>{
+  const SIDO_AL={'서울':'서울특별시','서울시':'서울특별시','부산':'부산광역시','부산시':'부산광역시','대구':'대구광역시','대구시':'대구광역시','인천':'인천광역시','인천시':'인천광역시',
+    '광주':'전남광주통합특별시','광주광역시':'전남광주통합특별시','전남':'전남광주통합특별시','전라남도':'전남광주통합특별시','대전':'대전광역시','대전시':'대전광역시','울산':'울산광역시','울산시':'울산광역시',
+    '세종':'세종특별자치시','세종시':'세종특별자치시','경기':'경기도','강원':'강원특별자치도','강원도':'강원특별자치도','충북':'충청북도','충남':'충청남도','전북':'전북특별자치도','전라북도':'전북특별자치도',
+    '경북':'경상북도','경남':'경상남도','제주':'제주특별자치도','제주도':'제주특별자치도'};
+  let IDX=null,PRE=null;
+  /* 끝말 종류: 같은 종류끼리만 어간 비교(거창읍≠거창군, 중앙리≠중앙동). 읍↔면, 시↔군은 승격·개편 때문에 같은 종류로 본다 */
+  const SUF=[[/(특별자치시|특별자치도|통합특별시|특별시|광역시|도)$/,'D'],[/[\d·.,]*(동|가)$/,'N'],[/(읍|면)$/,'E'],[/리$/,'R'],[/구$/,'G'],[/(시|군)$/,'S']];
+  const split=s=>{for(const [re,k] of SUF){const m=s.match(re);if(m&&m.index>=2)return [s.slice(0,m.index),k]}return [s,'']};
+  /* 토큰 t 가 이름 n 에 맞는 정도: 같음 3 > 어간 같음 2 > 앞부분 일치 1 */
+  const hit=(t,n)=>{if(t===n)return 3;const [a,ka]=split(t),[b,kb]=split(n);if(a.length>=2&&a===b){if(!ka||ka===kb)return 2;if(ka+kb==='EN'||ka+kb==='NE')return 1}if(!split(t)[1]&&t.length>=2&&n.startsWith(t))return 1;return 0};
+  async function load(url){if(IDX)return IDX;const r=await fetch(url);if(!r.ok)throw new Error('주소 색인을 불러오지 못했습니다 ('+r.status+')');IDX=await r.json();
+    const cnt={};IDX.sgg.forEach(([si])=>cnt[si]=(cnt[si]||0)+1);
+    PRE=IDX.sgg.map(([si,n])=>({si,sido:IDX.sido[si],parts:n.split(' '),full:n.replace(/ /g,''),only:cnt[si]===1}));return IDX}
+  function tokens(q){return q.replace(/[(),\[\]]/g,' ').split(/\s+/).filter(Boolean)}
+  /* 결과: [{label, lat, lon, level:'emd'|'sgg', score}] 점수 순(같으면 시군구 먼저) */
+  function search(q){
+    if(!IDX)return [];const T=tokens(q);if(!T.length)return [];
+    const sdHit=T.map(t=>{const al=SIDO_AL[t];return IDX.sido.map(s=>al?(al===s?3:0):hit(t,s)>=2?3:0)});
+    const isSd=sdHit.map(r=>r.some(Boolean));
+    const G=PRE.map(g=>{let sc=0,sg=false,sd=false;const used=new Set();
+      T.forEach((t,k)=>{const h=Math.max(hit(t,g.full),...g.parts.map(p=>hit(t,p)));const d=sdHit[k][g.si];
+        if(h>=d&&h){sc+=h;sg=true;used.add(k)}else if(d){sc+=1;sd=true;used.add(k)}else if(isSd[k]){sc-=2;used.add(k)}});
+      return {sc,sg,sd,used,ok:sg||(sd&&g.only)}});
+    const out=[];
+    IDX.sgg.forEach(([si,n,la,lo],gi)=>{if(G[gi].ok)out.push({label:`${IDX.sido[si]} ${n}`,lat:la,lon:lo,level:'sgg',score:G[gi].sc+(G[gi].sg?0:2)})});
+    IDX.emd.forEach(([gi,n,la,lo])=>{const g=G[gi];let best=0;
+      T.forEach((t,k)=>{if(!g.used.has(k))best=Math.max(best,hit(t,n))});
+      if(best)out.push({label:`${PRE[gi].sido} ${IDX.sgg[gi][1]} ${n}`,lat:la,lon:lo,level:'emd',score:best+g.sc})});
+    return out.sort((a,b)=>b.score-a.score||(a.level==='sgg'?-1:1)-(b.level==='sgg'?-1:1)).slice(0,8)}
+  /* 번지·도로명 등 읍면동보다 자세한 말이 남았는지 */
+  function hasDetail(q,r){const T=tokens(q);return T.some(t=>/\d/.test(t)||/(로|길|리)$/.test(t))}
+  /* OpenStreetMap Nominatim: 사용자가 버튼을 눌렀을 때만, 1회 요청 */
+  async function osm(q){const u='https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&limit=5&accept-language=ko&q='+encodeURIComponent(q);
+    const r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('OpenStreetMap 검색 실패 ('+r.status+')');
+    return (await r.json()).map(x=>({label:x.display_name.split(', ').reverse().filter(s=>!/^(대한민국|\d{5})$/.test(s)).join(' '),lat:+(+x.lat).toFixed(5),lon:+(+x.lon).toFixed(5),level:'osm'}))}
+  return {load,search,hasDetail,osm,get src(){return IDX&&IDX.src}}
+})();
+function addrPlace(r,list){setTarget(r.lat,r.lon,false,r);if(MAP.m.getZoom()<11)MAP.m.setView([r.lat,r.lon],11);
+  if(list)$('#addrres').querySelectorAll('button[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(list[+b.dataset.k]===r)))}
+function addrShow(list,q,note){const box=$('#addrres');box.hidden=false;
+  box.innerHTML=(note?`<span>${note}</span>`:'')+(list.length>1?'<span>후보:</span>'+list.map((r,k)=>`<button type="button" data-k="${k}" aria-pressed="${k===0}">${esc(r.label)}</button>`).join(''):'')+
+    (ADDR.hasDetail(q)&&!list.some(r=>r.level==='osm')?'<button type="button" id="addrosm" title="입력한 주소를 OpenStreetMap(nominatim.openstreetmap.org)에 보내 번지·도로명까지 찾습니다">번지까지 찾기 (OpenStreetMap)</button>':'');
+  box.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>addrPlace(list[+b.dataset.k],list));
+  const o=$('#addrosm');if(o)o.onclick=async()=>{o.disabled=true;o.textContent='찾는 중…';
+    try{const r=await ADDR.osm(q);if(!r.length){o.textContent='OpenStreetMap에서도 못 찾았습니다';return}addrPlace(r[0],r);addrShow(r,q,'OpenStreetMap 결과에 찍었습니다. 실제 위치와 다르면 지도에서 바로잡아 주세요.')}
+    catch(e){o.textContent='OpenStreetMap 연결 실패';o.title=e.message}}}
+async function addrGo(){const q=$('#addr').value.trim();if(!q)return;
+  try{await ADDR.load('data-ref/addr_emd.json')}catch(e){$('#nearcap').textContent=e.message;return}
+  const list=ADDR.search(q);
+  if(!list.length){addrShow([],q,'읍면동이나 시군구 이름을 찾지 못했습니다. 예: "평창군 대관령면", "거창읍".');return}
+  addrPlace(list[0],list);
+  const tie=list[1]&&list[1].score===list[0].score&&list[1].level===list[0].level;
+  addrShow(list,q,tie?'같은 이름이 여러 곳 있어 첫 후보에 찍었습니다. 아래에서 맞는 곳을 고르세요.':list[0].level==='sgg'?'시군구 대표점에 찍었습니다. 읍면동까지 넣거나 지도에서 바로잡아 주세요.':'읍면동 대표점에 찍었습니다(실제 위치와 수 km 차이 날 수 있음).')}
+$('#addrgo').onclick=addrGo;$('#addr').addEventListener('keydown',e=>{if(e.key==='Enter')addrGo()});
 function pick(id){$('#q').value='';fillStations('');$('#stn').value=String(id);load();mapSync();flash2(`${id}번 관측소로 바꿨습니다.`);$('#figs').scrollIntoView({behavior:'smooth',block:'start'})}
 function flash2(t){const m=$('#msg');if(m){m.textContent=t;setTimeout(()=>m.textContent='',3000)}}
 $('#mapbtn').onclick=openMap;$('#mapclose').onclick=()=>{$('#mapsec').hidden=true};
