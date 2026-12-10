@@ -585,8 +585,9 @@ function conv(){
   const rows=series();
   $('#tc').innerHTML=`<tr><th>Day</th><th>시간 (${u.t})</th><th>날짜</th><th>mm/day</th>${u.r!=='mm/day'?`<th>${u.r}</th>`:''}${c!=null?`<th>×cosθ (${u.r})</th>`:''}</tr>`+rows.map(x=>{const q=x.v==null?null:x.v*u.rk;
     return `<tr class="${x.i===st.res.imax?'on':''}"><td>${x.j}${x.tail?' (후속 추가)':x.lead?' (선행 추가)':''}</td><td>${x.j*u.tk}</td><td>${x.date}</td><td>${f1(x.v)}</td>${u.r!=='mm/day'?`<td>${q==null?'–':fv(q,u)}</td>`:''}${c!=null?`<td>${q==null?'–':fv(q*c,u)}</td>`:''}</tr>`}).join('');
-  $('#tselh').textContent=`적용 강우강도 · Day ${st.pos}`;
-  $('#tselc').textContent=`수평면 기준 ${u.r}${c!=null?`, θ=${th}° 반영값 함께`:''}. 해석 프로그램에 넣을 값입니다.`;
+  const ld=LEAD(),tl=TAIL();
+  $('#tselh').textContent=`적용 강우강도 · ${rows.length}일`;
+  $('#tselc').textContent=`${ld||tl?`${spanTxt()}, 최대일 ${ld+st.pos}일째`:`최대일 Day ${st.pos}`}. 수평면 기준 ${u.r}${c!=null?`, θ=${th}° 반영값 함께`:''}. 해석 프로그램에 넣을 값입니다.`;
   $('#tsel').innerHTML=`<tr><th>Day</th><th>날짜</th><th>${u.r}</th>${c!=null?`<th>×cosθ</th>`:''}</tr>`+rows.map(x=>{const q=x.v==null?null:x.v*u.rk;
     return `<tr class="${x.i===st.res.imax?'on':''}"><td>${x.j}</td><td>${x.date.slice(5)}</td><td>${q==null?'–':fv(q,u)}</td>${c!=null?`<td>${q==null?'–':fv(q*c,u)}</td>`:''}</tr>`}).join('');
   st.rows=rows;st.cos=c;basis();
