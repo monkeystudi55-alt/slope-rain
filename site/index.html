@@ -93,6 +93,9 @@ tr.on td{font-weight:700}
 
 .actions .opts select{font:16px var(--sans);padding:7px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink);min-height:40px}
 .actions .opts input{font:16px var(--sans);width:5.2em;padding:7px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--field);color:var(--ink)}
+.actions .opts input.dn{width:3.6em}
+.actions .opts input#th{width:4.6em}
+.actions .opts .pair{display:flex;gap:8px 12px}
 #msg{margin:0;width:100%;font-size:14px;color:var(--accent)}
 #msg:empty{display:none}
 @media(max-width:600px){
@@ -103,8 +106,10 @@ tr.on td{font-weight:700}
  .actions .grp:nth-child(2) .btn{font-size:13px;gap:4px}
  .actions .opts{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
  .actions .opts label{flex-direction:column;align-items:stretch;gap:4px;font-size:13px}
- .actions .opts input,.actions .opts select{width:100%}
- .actions .opts label:first-child{grid-column:1/-1}
+ .actions .opts input,.actions .opts select,.actions .opts input.dn,.actions .opts input#th{width:100%}
+ .actions .opts>label:first-child{grid-column:1/-1}
+ .actions .opts label:has(#th){grid-column:1/-1}
+ .actions .opts .pair{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
  .ctrl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
  .ctrl label:first-child,.ctrl label:nth-child(2),.ctrl label:last-child{grid-column:1/-1}
  #q,#stn{width:100%}.num{width:100%}
@@ -244,7 +249,7 @@ ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:1
       <button class="btn" id="dcap">출처 복사</button>
     </div>
     <div class="opts">
-      <label>단위 (시간 · 강우강도)<select id="unit">
+      <label title="시간 단위 · 강우강도 단위">단위<select id="unit">
         <option value="d_mday">day · m/day (추천)</option>
         <option value="h_mhr">hour · m/hr</option>
         <option value="s_ms">sec · m/s</option>
@@ -259,9 +264,9 @@ ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:1
         <option value="day">Day (1, 2, 3)</option>
         <option value="date">날짜 (2025-07-01)</option>
       </select></label>
-      <label>경사각 θ (°)<input id="th" type="number" min="0" max="80" step="0.1" placeholder="예: 33.7"></label>
-      <label title="30일 창 앞쪽에 실측 일강수량을 더 붙입니다">앞 선행 추가 (일)<input id="lead" type="number" min="0" max="60" value="0"></label>
-      <label title="30일 창 뒤쪽에 실측 일강수량을 더 붙입니다">뒤 후속 추가 (일)<input id="tail" type="number" min="0" max="60" value="0"></label>
+      <label>경사각 θ (°)<input id="th" type="number" min="0" max="80" step="0.1" placeholder="33.7"></label>
+      <span class="pair"><label title="30일 창 앞쪽에 실측 일강수량을 더 붙입니다">앞 선행 (일)<input id="lead" class="dn" type="number" min="0" max="60" value="0"></label>
+      <label title="30일 창 뒤쪽에 실측 일강수량을 더 붙입니다">뒤 후속 (일)<input id="tail" class="dn" type="number" min="0" max="60" value="0"></label></span>
     </div>
     <p id="msg" aria-live="polite"></p>
   </div>
@@ -410,7 +415,7 @@ ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:1
     <ol class="note">
       <li><b>관측소 고르기</b>: 지점명·지점번호로 찾거나 "지도에서 가까운 관측소 찾기"로 대상지에서 가까운 기상청 종관기상관측(ASOS) 지점을 고릅니다.</li>
       <li><b>관측 최대 일강수량 찾기</b>: 조회 기간(기본 50년)의 일강수량에서 가장 큰 값과 그 날짜를 자동으로 찾습니다.</li>
-      <li><b>30일 강우 만들기</b>: 최대일을 30일 창의 Day 1, Day 15, Day 30에 둔 세 경우를 만들고 30일 합계와 선행강우를 비교합니다. 기본은 Day 15이고, 옆 칸에 숫자를 넣으면 Day 1~30 중 원하는 날로 직접 정할 수 있습니다. "앞 선행 추가"에 일수를 넣으면 30일 창 앞에, "뒤 후속 추가"에 일수를 넣으면 30일 창 뒤에 실측 일강수량을 더 붙입니다. 뒤쪽이 최신 자료보다 늦으면 그 날은 비워 둡니다.</li>
+      <li><b>30일 강우 만들기</b>: 최대일을 30일 창의 Day 1, Day 15, Day 30에 둔 세 경우를 만들고 30일 합계와 선행강우를 비교합니다. 기본은 Day 15이고, 옆 칸에 숫자를 넣으면 Day 1~30 중 원하는 날로 직접 정할 수 있습니다. "앞 선행"에 일수를 넣으면 30일 창 앞에, "뒤 후속"에 일수를 넣으면 30일 창 뒤에 실측 일강수량을 더 붙입니다. 뒤쪽이 최신 자료보다 늦으면 그 날은 비워 둡니다.</li>
       <li><b>해석 입력값 만들기</b>: 단위(m/day, m/hr, m/s, mm/day)를 고르면 해석 프로그램의 강우 함수에 붙여 넣을 [시간, 강우강도] 표가 나옵니다. 경사각을 넣으면 경사면 기준 q·cosθ도 함께 냅니다.</li>
       <li><b>보고서로 내보내기</b>: 표 복사, CSV, 그래프 PNG·SVG, 보고서 근거 문구, Word 보고서로 내보냅니다. 회사 보고서 양식(.docx)에 {관측소}, {그림1} 같은 자리표시자를 적어 두면 그 자리를 채워 줍니다.</li>
     </ol>
