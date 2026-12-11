@@ -54,6 +54,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);ov
 .figs span{font-size:13.5px;color:var(--sub)}
 .main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;margin-top:24px}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.lcol{display:flex;flex-direction:column;gap:24px;min-width:0}
+.cmpcard{flex:1;display:flex;flex-direction:column}
+.cmpcard #f2{flex:1}
+#f2x{position:absolute;left:-10000px;top:0;height:260px;min-height:0;visibility:hidden}
 h2{font:600 19px/1.3 var(--sans);margin:0 0 4px;letter-spacing:-.01em}
 .cap{font-size:14px;color:var(--sub);margin:0 0 8px}
 .fig{position:relative;min-height:320px}
@@ -284,11 +288,19 @@ ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:1
   <p class="cap" style="margin-top:8px">표 복사와 CSV는 고른 단위로 환산해 [시간, 강우강도, (경사각을 넣으면) 강우강도·cosθ, 날짜, 원자료 mm/day] 순서로 내보냅니다. 앞의 두 열을 해석 프로그램의 강우 함수에 그대로 붙여 넣으면 됩니다. 시간은 각 날의 끝 시각(Day 1 = 1 day = 24 hr = 86400 s)입니다. 그래프 복사는 선택한 한 가지 배치(위 최대일 위치)의 일강수량 그래프와 그 배치의 누적 강우 곡선을 위아래로 묶어 제목·출처와 함께 PNG로 복사합니다. 그래프 모양(막대, 꺾은선, 막대 + 누적 꺾은선)과 가로축(Day 번호, 날짜)을 고르면 화면과 복사·내려받기 이미지에 같이 반영됩니다. 막대 + 누적 꺾은선은 한 그림에 누적이 들어가므로 아래 누적 패널을 따로 붙이지 않습니다. 세 배치를 겹친 비교 그래프는 아래 비교 카드에서 따로 복사할 수 있습니다.</p>
 
   <div class="main">
+    <div class="lcol">
     <section class="card">
       <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><h2 id="t1" style="margin:0">30일 일강수량</h2><span class="posrow"><span class="seg posseg" role="group" aria-label="최대일 위치"><button data-p="1" aria-pressed="false">Day 1</button><button data-p="15" aria-pressed="true">Day 15</button><button data-p="30" aria-pressed="false">Day 30</button></span><input class="posn" type="number" min="1" max="30" step="1" placeholder="직접" title="최대일을 30일 창의 몇째 날에 둘지 직접 입력 (1~30)" aria-label="최대일 위치 직접 입력 (Day 1~30)"></span></div>
       <p class="cap" id="c1"></p>
       <div class="fig" id="f1"></div>
     </section>
+    <section class="card cmpcard">
+      <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><h2 id="t2" style="margin:0">세 배치의 누적 강우 (비교용)</h2><button class="btn" id="ccmp">비교 그래프 복사</button></div>
+      <p class="cap">가로축은 Day(30일 중 몇째 날), 세로축은 누적 강우량(mm)입니다. 세 배치는 날짜 구간이 서로 달라 이 그래프만 Day로 표시합니다. 굵은 선이 지금 고른 배치입니다. 최대일 전에 얼마나 쌓였는지(선행강우)와 끝날 때의 합계를 함께 비교해 배치를 고르세요.</p>
+      <div class="fig sm" id="f2"></div>
+      <div class="fig sm" id="f2x" aria-hidden="true"></div>
+    </section>
+    </div>
     <section class="panel">
       <div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between"><h2 id="tselh" style="margin:0">적용 강우강도</h2><button class="btn" id="ctab2" type="button" style="min-height:34px;padding:5px 12px">표 복사</button></div>
       <p class="cap" id="tselc"></p>
@@ -302,11 +314,6 @@ ol.note{padding-left:1.3em}.faq dt{font-weight:600;color:var(--ink);margin-top:1
     </section>
   </div>
 
-  <section class="sec card">
-    <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><h2 id="t2" style="margin:0">세 배치의 누적 강우 (비교용)</h2><button class="btn" id="ccmp">비교 그래프 복사</button></div>
-    <p class="cap">가로축은 Day(30일 중 몇째 날), 세로축은 누적 강우량(mm)입니다. 세 배치는 날짜 구간이 서로 달라 이 그래프만 Day로 표시합니다. 굵은 선이 지금 고른 배치입니다. 최대일 전에 얼마나 쌓였는지(선행강우)와 끝날 때의 합계를 함께 비교해 배치를 고르세요.</p>
-    <div class="fig sm" id="f2"></div>
-  </section>
   <section class="sec card" id="basissec">
     <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><h2 style="margin:0">보고서 근거 문구</h2><button class="btn pri" id="cbasis" type="button">근거 문구 복사</button></div>
     <p class="cap">지금 고른 관측소·배치·단위·경사각으로 만든 보고서 본문 초안입니다. 위에서 값을 바꾸면 문구도 같이 바뀝니다. 기준 문장은 도로설계요령 해당 항을 옮긴 것이고, 배치 이유 문장은 기준 조문이 아닌 공학적 설명 예시이므로 과업 조건에 맞게 고쳐 쓰세요.</p>
@@ -637,8 +644,8 @@ function draw1(){
   box.querySelector('svg').addEventListener('pointerleave',()=>tip.hidden=true);
 }
 
-function draw2(){
-  const box=$('#f2');const Wd=box.clientWidth,H=box.clientHeight;if(!Wd)return;
+function draw2(box=$('#f2')){
+  const Wd=box.clientWidth,H=box.clientHeight;if(!Wd)return;
   const L=40,R=Wd<520?100:112,T=16,B=36,W=st.res.W,nar=Wd<520;
   const PL=posList();const cum=PL.map(p=>{let c=0;return W[p].d.map(x=>c+=x.v||0)});
   const mx=niceMax(Math.max(...cum.map(a=>a[29])));
@@ -779,7 +786,9 @@ function save(name,blob){const a=document.createElement('a');a.href=URL.createOb
   flash(`${name} 파일을 내려받았습니다.`)}
 /* 내보내는 그림은 화면 테마와 상관없이 항상 밝은 색 */
 const LIGHT={bd:'#000000',field:'#ffffff',chip:'#ececec',bg:'#ffffff',card:'#ffffff',panel:'#f1f1f1',ink:'#000000',sub:'#4a4a4a',line:'#e0e0e0',axis:'#b3b3b3',accent:'#000000',s1:'#242424',s2:'#ff5b29',s3:'#9a9a9a',hard:'#000000',orange:'#ff5b29',hl:'#f5ff80',warn:'#7a4a00',warnbg:'#fff4dc'};
-function svgText(sel,title,cap,extra){const svg=$(sel+' svg').cloneNode(true);const cs={getPropertyValue:k=>LIGHT[k.slice(2)]||''};
+/* 비교 그래프 내보내기는 화면 배치와 무관하게 예전 전체 폭(아래 카드 폭)·높이 260으로 그린다 */
+function prepCmp(){const x=$('#f2x'),ref=$('#basissec');x.style.width=Math.max(320,ref.clientWidth-36)+'px';draw2(x);return '#f2x'}
+function svgText(sel,title,cap,extra){if(sel==='#f2')sel=prepCmp();const svg=$(sel+' svg').cloneNode(true);const cs={getPropertyValue:k=>LIGHT[k.slice(2)]||''};
   let inner=svg.innerHTML.replace(/&nbsp;/g,'&#160;').replace(/var\(--([a-z0-9]+)\)/g,(m,k)=>cs.getPropertyValue('--'+k).trim()||'#888');
   const W=+svg.getAttribute('viewBox').split(' ')[2];let H=+svg.getAttribute('viewBox').split(' ')[3];
   if(extra){const ex=extra(W);inner+=`<g transform="translate(0,${H+10})">${ex.inner.replace(/var\(--([a-z0-9]+)\)/g,(m,k)=>cs.getPropertyValue('--'+k).trim()||'#888')}</g>`;H+=10+ex.H}
