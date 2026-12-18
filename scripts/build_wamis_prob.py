@@ -2,7 +2,9 @@
 """WAMIS '전국 하천유역 홍수량 및 확률강우량 정보'(map.wamis.go.kr > 강우분석)에서 받은
 확률강우량(지역빈도해석) 엑셀과 강우관측소 shp의 dbf를 앱용 JSON으로 바꾼다.
 
-이용조건 미확인 자료이므로 결과는 site/data-ref/ 에 두고, 이 폴더는 .gitignore로 공개 저장소·배포에서 뺀다.
+결과는 site/data-ref/wamis_prob.json. 이용조건: 공공데이터법 제3조에 따라 영리 포함 누구나 자유 이용 가능
+(국민신문고 민원 답변, 2026-12-16 기후에너지환경부 물관리총괄과). 조건은 출처
+"기후에너지환경부, 국가수자원관리종합정보시스템(WAMIS)"와 기준년도(2017년) 명시.
 
 사용: python3 scripts/build_wamis_prob.py 확률강우량지역빈도해석.xlsx '강우관측소(지역빈도_북한).dbf'
 """
@@ -82,9 +84,10 @@ def main(xlsx, dbf):
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({
-        "source": "WAMIS 전국 하천유역 홍수량 및 확률강우량 정보(한강홍수통제소), 강우분석 > 확률 강우량(지역빈도해석). "
-                  "강우자료 ~2017년, 「홍수량 산정 표준지침」(2019.7, 환경부). 임의시간 환산계수 적용값.",
-        "terms_confirmed": False,
+        # 출처 표기: 국민신문고 민원 답변(2026-12-16, 기후에너지환경부 물관리총괄과)이 정한 문구 + 기준년도
+        "source": "기후에너지환경부, 국가수자원관리종합정보시스템(WAMIS), 「전국 하천유역 홍수량 및 확률강우량 정보」 "
+                  "확률강우량(지역빈도해석), 기준년도 2017년. 「홍수량 산정 표준지침」(2019.7) 지역빈도해석, 임의시간 환산계수 적용값.",
+        "terms_confirmed": True,
         "durations_hr": DURS, "return_periods": Ts,
         "stations": stations, "prob": {str(k): {str(t): v for t, v in d.items()} for k, d in prob.items()},
     }, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
