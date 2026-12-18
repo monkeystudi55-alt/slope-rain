@@ -19,6 +19,7 @@ import sys
 import time
 import urllib.error
 import urllib.parse
+import http.client
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -76,7 +77,7 @@ def call(key: str, stn: int, start: dt.date, end: dt.date, rows: int) -> list:
             with urllib.request.urlopen(url, timeout=60) as r:
                 text = r.read().decode("utf-8", "replace")
             break
-        except (urllib.error.URLError, TimeoutError) as e:
+        except (OSError, http.client.HTTPException) as e:  # URLError·TimeoutError·연결 끊김(RemoteDisconnected) 모두 재시도
             last = e
             time.sleep(2 ** attempt)
     else:
